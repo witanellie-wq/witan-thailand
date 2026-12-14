@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HANAHAYAN · Space Rental</title>
+<meta name="description" content="เช่าห้องสักรายชั่วโมง / รายเดือน และเก้าอี้ทำผมรายเดือน ที่ HANAHAYAN Beauty สุขุมวิท 23">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf8f5;--card:#fff;--ink:#1d1a18;--mute:#6f6660;--line:#e7dfd8;--gold:#b08a4e;--gold2:#f3ead9;--red:#c0392b;--green:#2e7d4f;--busy:#e9e2db}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai","Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px max(16px,4vw) 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:8px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+.lang button,.tabs button{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.lang button.on,.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.card h2{font-size:19px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.price{white-space:nowrap;font-weight:700}
+.scroll{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.btn{display:inline-block;border:0;background:var(--ink);color:#fff;font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:14px;font-weight:500}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--gold2);border-radius:12px;padding:12px 16px;margin:14px 0}
+.total b{font-size:26px}
+.timeline{display:grid;gap:6px;margin-top:10px}
+.tl-row{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;font-size:13px}
+.tl-bar{position:relative;height:26px;background:#f4efe9;border-radius:6px;overflow:hidden}
+.tl-blk{position:absolute;top:0;bottom:0;background:var(--busy);border-left:2px solid #b7aca1}
+.tl-blk.shop{background:#e8dcc7;border-left-color:var(--gold)}
+.tl-blk.mine{background:#cfe8d9;border-left-color:var(--green)}
+.tl-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-left:72px}
+.warn{color:var(--red);font-size:14px;margin-top:8px}
+.ok{color:var(--green)}
+.rules{font-size:14px;padding-left:20px;margin:8px 0}
+.rules li{margin:4px 0}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
+.agree input{width:22px;height:22px;flex:none;margin-top:2px}
+.note{font-size:13px;color:var(--mute)}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:42px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#eee;white-space:nowrap}
+.pill.pending{background:#fff4d6}.pill.confirmed{background:#dcecff}.pill.paid{background:#d8f0e1}.pill.cancelled{background:#f3d9d6}
+.adm-row{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+.adm-row .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:520px){.total b{font-size:22px}th,td{padding:6px 4px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><b>HANAHAYAN Beauty</b> <span class="muted">· Sukhumvit 23</span></div>
+    <div class="lang"><button data-l="th" class="on">ไทย</button> <button data-l="en">EN</button> <button data-l="ko">한국어</button></div>
+  </header>
+
+  <div id="pub">
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+
+    <div class="card">
+      <h2 data-t="priceH"></h2>
+      <div class="scroll"><table>
+        <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="monthly"></th></tr></thead>
+        <tbody>
+          <tr><td data-t="pBed"></td><td class="price">฿150/<span data-t="hr"></span><br><span class="note" data-t="capBed"></span></td><td class="price">฿8,000</td></tr>
+          <tr><td data-t="pRoom"></td><td class="price">฿250/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿15,000</td></tr>
+          <tr><td data-t="pHair1"></td><td>–</td><td class="price">฿7,000</td></tr>
+          <tr><td data-t="pHair2"></td><td>–</td><td class="price">฿13,000</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" data-t="incl"></p>
+    </div>
+
+    <div class="tabs"><button data-tab="hour" class="on" data-t="tabHour"></button><button data-tab="month" data-t="tabMonth"></button></div>
+
+    <form id="f" class="card" novalidate>
+      <div id="hourBox">
+        <h2 data-t="tabHour"></h2>
+        <div class="grid">
+          <div><label for="f_date" data-t="date"></label><input type="date" id="f_date"></div>
+          <div><label for="f_space" data-t="space"></label><select id="f_space"><option value="1" data-t="bed1"></option><option value="2" data-t="bed2"></option><option value="room" data-t="pRoom"></option></select></div>
+          <div><label for="f_start" data-t="start"></label><select id="f_start"></select></div>
+          <div><label for="f_hours" data-t="hours"></label><select id="f_hours"></select></div>
+        </div>
+        <div class="timeline" id="tl"></div>
+        <div class="tl-axis"><span>10:30</span><span>13:00</span><span>15:00</span><span>17:00</span><span>19:30</span></div>
+        <p class="note"><span data-t="legend"></span></p>
+        <div class="warn" id="hourWarn"></div>
+      </div>
+
+      <div id="monthBox" hidden>
+        <h2 data-t="tabMonth"></h2>
+        <div class="grid">
+          <div><label for="f_kind" data-t="space"></label><select id="f_kind">
+            <option value="hair-month" data-t="pHair"></option>
+            <option value="tattoo-bed-month" data-t="pBed"></option>
+            <option value="tattoo-room-month" data-t="pRoom"></option></select></div>
+          <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option></select></div>
+          <div><label for="f_sdate" data-t="sdate"></label><input type="date" id="f_sdate"></div>
+        </div>
+        <p class="note" data-t="hairNote"></p>
+      </div>
+
+      <div class="total"><span data-t="total"></span><b id="totalAmt">฿0</b></div>
+
+      <div class="grid">
+        <div><label for="f_name" data-t="name"></label><input id="f_name" autocomplete="name"></div>
+        <div><label for="f_phone" data-t="phone"></label><input id="f_phone" inputmode="tel" autocomplete="tel"></div>
+        <div><label for="f_line" data-t="line"></label><input id="f_line"></div>
+      </div>
+      <div style="margin-top:12px"><label for="f_note" data-t="noteL"></label><textarea id="f_note"></textarea></div>
+
+      <div class="card" style="background:#fffdf9">
+        <h2 data-t="rulesH"></h2>
+        <ol class="rules" id="rules"></ol>
+        <div class="agree"><input type="checkbox" id="f_agree"><label for="f_agree" style="color:var(--ink);margin:0" data-t="agree"></label></div>
+      </div>
+
+      <button class="btn" id="submitBtn" type="submit" data-t="submit"></button>
+      <div class="warn" id="formWarn"></div>
+      <p class="note" data-t="after"></p>
+    </form>
+
+    <div class="card done" id="doneBox" hidden>
+      <div class="big">✅</div>
+      <h2 data-t="doneH"></h2>
+      <p data-t="doneP"></p>
+      <button class="btn ghost" id="againBtn" data-t="again"></button>
+    </div>
+
+    <p class="note">HANAHAYAN Beauty · ตึกชินวัตร (ไหมไทย) ชั้น 1 ซ.สุขุมวิท 23 · BTS อโศก / MRT สุขุมวิท · ☎ 091-720-3933 · <a href="#staff" data-t="staffLink"></a></p>
+  </div>
+
+  <!-- 직원·관리자 화면 -->
+  <div id="staff" hidden>
+    <h1>자리 임대 관리 · จัดการเช่าพื้นที่</h1>
+    <p class="sub">직원·관리자 전용 · 기존 부킹 사이트와 같은 로그인 · <a href="./">← 부킹 사이트</a> · <a href="#">공개 페이지</a></p>
+    <div class="card" id="loginBox" hidden>
+      <label for="pw">공유 비밀번호 · รหัสผ่าน</label>
+      <input type="password" id="pw" autocomplete="current-password">
+      <p><button class="btn" id="loginBtn">로그인</button></p>
+      <div class="warn" id="loginWarn"></div>
+    </div>
+    <div id="adminBox" hidden>
+      <div class="card">
+        <h2>문신 독방 하루 일정 · ตารางห้องสัก</h2>
+        <div class="grid"><div><label for="a_date">날짜</label><input type="date" id="a_date"></div></div>
+        <div class="timeline" id="atl"></div>
+        <div class="tl-axis"><span>10:30</span><span>13:00</span><span>15:00</span><span>17:00</span><span>19:30</span></div>
+        <p class="note">회색 = 임대 · 금색 = 하나하얀 문신 예약(부킹 사이트) · 겹치지 않게 확정해 주세요</p>
+        <div id="aShop"></div>
+      </div>
+      <div class="tabs" id="aFilter">
+        <button data-s="pending" class="on">대기 รอยืนยัน</button><button data-s="confirmed">확정 ยืนยันแล้ว</button><button data-s="paid">입금 ชำระแล้ว</button><button data-s="cancelled">취소 ยกเลิก</button><button data-s="all">전체</button>
+      </div>
+      <div id="aList"></div>
+      <p><button class="btn ghost sm" id="logoutBtn">로그아웃</button></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SUPABASE_URL='https://fxybjauokblmwhpupwzd.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
+const LOGIN_EMAIL='staff@hanahayan.app';
+const TERMS_V='v1-2026-12-14';
+const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
+const RATE={bed:150,room:250}, CAP={bed:700,room:1300};
+const MONTH={'hair-month':{1:7000,2:13000},'tattoo-bed-month':8000,'tattoo-room-month':15000};
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const TX={
+ title:{th:'เช่าพื้นที่ ห้องสัก & เก้าอี้ทำผม',en:'Rent a tattoo room or hair chair',ko:'문신 독방 · 헤어 의자 자리 임대'},
+ sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองรายชั่วโมงหรือรายเดือน',en:'For freelancers with their own clients · book by the hour or by the month',ko:'본인 손님이 있는 프리랜서용 · 시간제 또는 월 단위'},
+ priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},
+ pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักทั้งห้อง (2 เตียง)',en:'Whole tattoo room (2 beds)',ko:'문신 독방 전체 (베드 2개)'},
+ pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'เก้าอี้ทำผม 2 ตัว',en:'2 hair chairs',ko:'헤어 의자 2개'},
+ hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿700/วัน',en:'min 2 hr · max ฿700/day',ko:'최소 2시간 · 하루 최대 ฿700'},capRoom:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿1,300/วัน',en:'min 2 hr · max ฿1,300/day',ko:'최소 2시간 · 하루 최대 ฿1,300'},
+ incl:{th:'รวมห้องน้ำ น้ำ Wi-Fi แอร์ และล็อกเกอร์ 1 ตู้ · เปิด อังคาร–อาทิตย์ 10:30–19:30 (หยุดวันจันทร์)',en:'Includes restroom, water, Wi-Fi, A/C and 1 locker · Open Tue–Sun 10:30–19:30 (closed Mon)',ko:'화장실·물·와이파이·에어컨·사물함 1개 포함 · 화~일 10:30–19:30 (월 휴무)'},
+ tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายเดือน',en:'Apply for monthly rental',ko:'월 단위 신청'},
+ date:{th:'วันที่',en:'Date',ko:'날짜'},start:{th:'เวลาเริ่ม',en:'Start',ko:'시작'},hours:{th:'จำนวนชั่วโมง',en:'Hours',ko:'시간'},
+ bed1:{th:'เตียง 1',en:'Bed 1',ko:'베드 1'},bed2:{th:'เตียง 2',en:'Bed 2',ko:'베드 2'},
+ legend:{th:'แถบสีเทา = ไม่ว่าง · สีเขียว = เวลาที่คุณเลือก',en:'Grey = taken · Green = your selection',ko:'회색 = 사용 중 · 초록 = 선택한 시간'},
+ chairs:{th:'จำนวนเก้าอี้',en:'Chairs',ko:'의자 수'},sdate:{th:'วันที่เริ่ม',en:'Start date',ko:'시작일'},
+ hairNote:{th:'ทำดัด/ทำสีได้ แต่ร้านไม่มีอุปกรณ์ ต้องนำอุปกรณ์และน้ำยามาเอง · มีอ่างสระผม · มัดจำ 1 เดือน + ค่าเช่าล่วงหน้า',en:'Perm/colour allowed but bring your own equipment and products · shampoo sink available · 1-month deposit + rent in advance',ko:'펌·염색 가능하나 장비·약제는 본인 지참 · 세면대 있음 · 보증금 1개월 + 선불'},
+ total:{th:'ยอดรวม',en:'Total',ko:'합계'},name:{th:'ชื่อ-นามสกุล',en:'Full name',ko:'이름'},phone:{th:'เบอร์โทร',en:'Phone',ko:'전화번호'},line:{th:'LINE ID',en:'LINE ID',ko:'LINE ID'},
+ noteL:{th:'งานที่จะทำ / ข้อความถึงร้าน (ไม่บังคับ)',en:'Type of work / message (optional)',ko:'작업 종류 / 메모 (선택)'},
+ rulesH:{th:'ข้อตกลงการใช้พื้นที่',en:'Rental rules',ko:'이용 수칙'},
+ agree:{th:'ฉันอ่านและยอมรับข้อตกลงทั้งหมด',en:'I have read and agree to all the rules',ko:'수칙을 모두 읽고 동의합니다'},
+ submit:{th:'ส่งคำขอจอง',en:'Send request',ko:'예약 요청 보내기'},
+ after:{th:'ร้านจะติดต่อยืนยันทาง LINE หรือโทรศัพท์ และแจ้งช่องทางชำระเงิน · การจองสมบูรณ์เมื่อชำระเงินแล้ว',en:'We will confirm by LINE or phone and send payment details · the booking is final once paid',ko:'매장이 LINE·전화로 확정하고 결제 방법을 안내해요 · 결제 후 예약 확정'},
+ doneH:{th:'ส่งคำขอเรียบร้อย',en:'Request sent',ko:'요청이 접수됐어요'},doneP:{th:'ร้านจะติดต่อกลับเพื่อยืนยันเร็วๆ นี้ค่ะ 🙏',en:'We will contact you soon to confirm 🙏',ko:'곧 연락드려 확정할게요 🙏'},again:{th:'จองเพิ่ม',en:'Book another',ko:'추가 예약'},
+ staffLink:{th:'สำหรับพนักงาน',en:'Staff',ko:'직원용'},
+ errMon:{th:'วันจันทร์ร้านหยุด',en:'Closed on Mondays',ko:'월요일 휴무'},errPast:{th:'เลือกวันที่ตั้งแต่วันนี้',en:'Choose today or later',ko:'오늘 이후 날짜'},
+ errClose:{th:'เกินเวลาปิดร้าน 19:30',en:'Past closing time 19:30',ko:'마감 19:30 초과'},errBusy:{th:'ช่วงเวลานี้ไม่ว่าง กรุณาเลือกเวลาอื่น',en:'This time is taken, choose another',ko:'이미 예약된 시간이에요'},
+ errFill:{th:'กรุณากรอกชื่อ เบอร์โทร และวันที่',en:'Please fill name, phone and date',ko:'이름·전화·날짜를 입력해 주세요'},errAgree:{th:'กรุณายอมรับข้อตกลงก่อน',en:'Please agree to the rules first',ko:'수칙 동의가 필요해요'},
+ errSend:{th:'ส่งไม่สำเร็จ กรุณาลองใหม่ หรือโทร 091-720-3933',en:'Could not send. Try again or call 091-720-3933',ko:'전송 실패. 다시 시도하거나 091-720-3933'}
+};
+const RULES={
+ th:['ใช้พื้นที่ได้เฉพาะเวลาที่จองไว้ ภายในเวลาทำการ อังคาร–อาทิตย์ 10:30–19:30','ชำระเงินล่วงหน้าเต็มจำนวนหลังร้านยืนยัน · รายเดือน: มัดจำ 1 เดือน + ค่าเช่าเดือนแรกล่วงหน้า','ผู้เช่ารับผิดชอบงานบริการ ลูกค้า การรับเงินจากลูกค้า ใบยินยอม และผลข้างเคียงทั้งหมดด้วยตนเอง ร้านไม่มีส่วนรับผิดชอบ','นำอุปกรณ์ หมึก เข็ม และวัสดุสิ้นเปลืองมาเอง · ใช้เข็มครั้งเดียว ฆ่าเชื้อตามมาตรฐาน และทิ้งของมีคม/ขยะติดเชื้ออย่างถูกต้อง','ทำความสะอาดพื้นที่หลังใช้งานทุกครั้ง · หากทำอุปกรณ์ของร้านเสียหาย ผู้เช่ารับผิดชอบค่าเสียหาย','ห้ามให้บริการที่ซ้ำกับเมนูของร้าน (เช่น BB Glow, HIFU) และห้ามชักชวนลูกค้าของร้าน','ห้ามสูบบุหรี่ ห้ามส่งกลิ่นแรงหรือเสียงดังรบกวนลูกค้าอื่น','ยกเลิกหรือเลื่อนล่วงหน้าอย่างน้อย 24 ชม. มิฉะนั้นไม่คืนเงิน','ร้านขอดูผลงานก่อนอนุมัติ และมีสิทธิ์ปฏิเสธหรือยกเลิกการเช่าหากผิดข้อตกลง'],
+ en:['Use the space only during your booked time, within opening hours Tue–Sun 10:30–19:30','Pay in full in advance after we confirm · Monthly: 1-month deposit + first month in advance','You are fully responsible for your services, your clients, client payments, consent forms and any side effects. The shop takes no responsibility','Bring your own equipment, ink, needles and consumables · single-use needles, proper sterilisation, proper disposal of sharps and clinical waste','Clean the space after every use · you pay for any damage to shop equipment','Do not offer services on the shop menu (e.g. BB Glow, HIFU) or solicit shop clients','No smoking, strong smells or loud noise','Cancel or reschedule at least 24 hours ahead, otherwise no refund','We review your portfolio before approval and may refuse or end a rental that breaks these rules'],
+ ko:['예약한 시간에만, 영업시간(화~일 10:30–19:30) 안에서 사용','매장 확정 후 전액 선불 · 월 단위: 보증금 1개월 + 첫 달 선불','시술·손님·손님 결제·동의서·부작용 책임은 모두 임차인 본인 · 매장은 책임지지 않음','장비·잉크·바늘·소모품은 본인 지참 · 일회용 바늘, 소독 기준 준수, 날카로운 폐기물·감염성 폐기물 적법 처리','사용 후 청소 · 매장 비품 파손 시 임차인 배상','매장 메뉴(BB글로우·하이푸 등)와 겹치는 시술 금지, 매장 손님 유치 금지','흡연·강한 냄새·소음 금지','취소·변경은 24시간 전까지, 그 이후는 환불 없음','승인 전 포트폴리오 확인 · 수칙 위반 시 거절·계약 해지 가능']
+};
+let lang='th';try{lang=localStorage.getItem('hh_rent_lang')||'th'}catch(e){}
+const t=k=>(TX[k]&&(TX[k][lang]||TX[k].th))||'';
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  $('rules').innerHTML=RULES[lang].map(r=>'<li>'+esc(r)+'</li>').join('');
+  validate();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('hh_rent_lang',lang)}catch(e){}applyLang()});
+
+const toMin=s=>{if(!s)return null;const m=String(s).match(/(\d{1,2})[:.]?(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
+const fmtMin=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const isMon=s=>new Date(s+'T12:00:00').getDay()===1;
+const money=n=>'฿'+Number(n||0).toLocaleString('en-US');
+
+// 시작 시각 / 시간 선택지
+for(let m=OPEN;m<=CLOSE-120;m+=30)$('f_start').insertAdjacentHTML('beforeend',`<option value="${fmtMin(m)}">${fmtMin(m)}</option>`);
+function fillHours(){const s=toMin($('f_start').value),cur=$('f_hours').value;let h='';for(let x=2;s+x*60<=CLOSE;x++)h+=`<option value="${x}">${x}</option>`;$('f_hours').innerHTML=h;if([...$('f_hours').options].some(o=>o.value===cur))$('f_hours').value=cur;}
+fillHours();
+
+let mode='hour', busy=[];
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('hourBox').hidden=mode!=='hour';$('monthBox').hidden=mode!=='month';validate();});
+
+function blocks(list,dateFilter){ // busy rows → {bed,s,e,src}
+  return list.filter(r=>r.d===dateFilter).map(r=>{const s=toMin(r.t_start);let e=toMin(r.t_end);if(s==null)return null;if(e==null)e=s+180;return{bed:String(r.bed||'1'),s,e,src:r.src};}).filter(Boolean);
+}
+function drawTL(el,bl,sel){
+  const rows=[['1',t('bed1')||'Bed 1'],['2',t('bed2')||'Bed 2']];
+  const span=CLOSE-OPEN, pos=m=>Math.max(0,Math.min(100,(m-OPEN)/span*100));
+  el.innerHTML=rows.map(([b,lab])=>{
+    const bs=bl.filter(x=>x.bed===b||x.bed==='room').map(x=>`<div class="tl-blk ${x.src==='shop'?'shop':''}" style="left:${pos(x.s)}%;width:${pos(x.e)-pos(x.s)}%"></div>`).join('');
+    const ms=sel&&(sel.bed===b||sel.bed==='room')?`<div class="tl-blk mine" style="left:${pos(sel.s)}%;width:${pos(sel.e)-pos(sel.s)}%"></div>`:'';
+    return `<div class="tl-row"><span>${esc(lab)}</span><div class="tl-bar">${bs}${ms}</div></div>`;}).join('');
+}
+async function loadBusy(d){
+  if(!d){busy=[];return}
+  const {data,error}=await sb.rpc('rental_busy',{d_from:d,d_to:d});
+  busy=error?[]:(data||[]);
+}
+function hourCalc(){
+  const d=$('f_date').value, bed=$('f_space').value, s=toMin($('f_start').value), h=+$('f_hours').value||0, e=s+h*60;
+  const k=bed==='room'?'room':'bed', price=Math.min(h*RATE[k],CAP[k]);
+  let err='';
+  if(!d)err='';else if(d<today())err=t('errPast');else if(isMon(d))err=t('errMon');else if(e>CLOSE)err=t('errClose');
+  else if(blocks(busy,d).some(x=>(bed==='room'||x.bed==='room'||x.bed===bed)&&x.s<e&&s<x.e))err=t('errBusy');
+  return{d,bed,s,e,h,price,err};
+}
+function validate(){
+  let total=0, ok=true;
+  if(mode==='hour'){const c=hourCalc();total=c.price;$('hourWarn').textContent=c.err;ok=!c.err&&!!c.d;drawTL($('tl'),blocks(busy,c.d),c.d?{bed:c.bed,s:c.s,e:c.e}:null);}
+  else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';total=k==='hair-month'?MONTH[k][$('f_chairs').value]:MONTH[k];ok=!!$('f_sdate').value&&$('f_sdate').value>=today();}
+  $('totalAmt').textContent=money(total)+(mode==='month'?' /'+(lang==='en'?'month':lang==='ko'?'월':'เดือน'):'');
+  $('submitBtn').disabled=!ok||!$('f_agree').checked;
+  return ok;
+}
+['f_space','f_hours','f_kind','f_chairs','f_sdate','f_agree'].forEach(id=>$(id).addEventListener('change',validate));
+$('f_start').addEventListener('change',()=>{fillHours();validate()});
+$('f_date').addEventListener('change',async()=>{await loadBusy($('f_date').value);validate()});
+$('f_date').min=today();$('f_sdate').min=today();
+
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('formWarn').textContent='';
+  const name=$('f_name').value.trim(),phone=$('f_phone').value.trim();
+  if(!$('f_agree').checked){$('formWarn').textContent=t('errAgree');return}
+  if(!name||!phone||!validate()){$('formWarn').textContent=t('errFill');return}
+  const now=new Date().toISOString();
+  const base={name,phone,line:$('f_line').value.trim(),note:$('f_note').value.trim(),lang,status:'pending',terms_v:TERMS_V,agreed_at:now,created_at:now};
+  let rec;
+  if(mode==='hour'){
+    await loadBusy($('f_date').value);const c=hourCalc();if(c.err){$('formWarn').textContent=c.err;validate();return}
+    rec={...base,kind:c.bed==='room'?'tattoo-room':'tattoo-bed',bed:c.bed,date:c.d,start:fmtMin(c.s),end:fmtMin(c.e),hours:c.h,price:c.price};
+  }else{
+    const k=$('f_kind').value;rec={...base,kind:k,chairs:k==='hair-month'?+$('f_chairs').value:null,startDate:$('f_sdate').value,price:k==='hair-month'?MONTH[k][$('f_chairs').value]:MONTH[k]};
+  }
+  $('submitBtn').disabled=true;
+  const {error}=await sb.from('rentals').insert({id:Date.now()*1000+Math.floor(Math.random()*1000),data:rec});
+  if(error){$('formWarn').textContent=t('errSend');validate();return}
+  $('f').hidden=true;$('doneBox').hidden=false;window.scrollTo(0,$('doneBox').offsetTop-20);
+});
+$('againBtn').onclick=()=>{$('f').reset();$('f').hidden=false;$('doneBox').hidden=true;fillHours();validate()};
+
+/* ───────── 직원·관리자 ───────── */
+let rentals=[], aFilter='pending', chan=null;
+const ST={pending:'대기 รอยืนยัน',confirmed:'확정 ยืนยันแล้ว',paid:'입금 ชำระแล้ว',cancelled:'취소 ยกเลิก'};
+const KIND={'tattoo-bed':'문신 베드 시간제','tattoo-room':'문신 독방 전체 시간제','hair-month':'헤어 의자 월','tattoo-bed-month':'문신 베드 월','tattoo-room-month':'문신 독방 월'};
+async function route(){
+  const staff=location.hash==='#staff';
+  $('pub').hidden=staff;$('staff').hidden=!staff;
+  if(!staff)return;
+  const {data:{session}}=await sb.auth.getSession();
+  $('loginBox').hidden=!!session;$('adminBox').hidden=!session;
+  if(session)startAdmin();
+}
+$('loginBtn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:LOGIN_EMAIL,password:$('pw').value});$('pw').value='';if(error){$('loginWarn').textContent='비밀번호가 틀렸어요 · รหัสผ่านไม่ถูกต้อง';return}route();};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();route();};
+async function loadRentals(){const {data,error}=await sb.from('rentals').select('id,data,updated_at').order('id',{ascending:false}).limit(500);if(!error)rentals=data||[];renderAdmin();}
+async function startAdmin(){
+  if(!$('a_date').value)$('a_date').value=today();
+  await loadRentals();
+  if(!chan)chan=sb.channel('rentals-rt').on('postgres_changes',{event:'*',schema:'public',table:'rentals'},()=>loadRentals()).subscribe();
+}
+async function renderDay(){
+  const d=$('a_date').value; if(!d)return;
+  const {data:shop}=await sb.from('bookings').select('data').eq('data->>date',d);
+  const shopT=(shop||[]).map(r=>r.data).filter(b=>b&&b.tat&&typeof b.tat==='object'&&!['캔슬','연기대기'].includes(b.status));
+  const rent=rentals.map(r=>r.data).filter(x=>x.date===d&&x.status!=='cancelled'&&(x.kind==='tattoo-bed'||x.kind==='tattoo-room'));
+  const bl=[...rent.map(x=>({bed:String(x.bed),s:toMin(x.start),e:toMin(x.end),src:'rental'})),...shopT.map(b=>{const s=toMin(b.time);return s==null?null:{bed:'1',s,e:s+180,src:'shop'}}).filter(Boolean)];
+  drawTL($('atl'),bl,null);
+  $('aShop').innerHTML=(rent.length||shopT.length)?'<p class="note">'+[...shopT.map(b=>'🖋 '+esc(b.time||'시간미정')+' '+esc(b.tat.artist||'')+' · '+esc(b.name||'')+' (하나하얀 예약)'),...rent.map(x=>'🪑 '+esc(x.start)+'–'+esc(x.end)+' 베드 '+esc(x.bed)+' · '+esc(x.name)+' · '+esc(ST[x.status]||x.status))].join('<br>')+'</p>':'<p class="note">이날 예약 없음</p>';
+}
+$('a_date').addEventListener('change',renderDay);
+document.querySelectorAll('#aFilter button').forEach(b=>b.onclick=()=>{aFilter=b.dataset.s;document.querySelectorAll('#aFilter button').forEach(x=>x.classList.toggle('on',x===b));renderAdmin()});
+function renderAdmin(){
+  const list=rentals.filter(r=>aFilter==='all'||r.data.status===aFilter);
+  $('aList').innerHTML=list.length?list.map(r=>{const x=r.data;
+    const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${esc(x.hours)}시간) · 베드 ${esc(x.bed)}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}`;
+    return `<div class="adm-row"><div><span class="pill ${esc(x.status)}">${esc(ST[x.status]||x.status)}</span> <b>${esc(KIND[x.kind]||x.kind)}</b> · <span class="price">${money(x.price)}</span></div>
+    <div>${when}</div><div>${esc(x.name)} · ${esc(x.phone)}${x.line?' · LINE '+esc(x.line):''}</div>
+    ${x.note?`<div class="muted">${esc(x.note)}</div>`:''}
+    <div class="note">수칙 동의 ${esc(x.terms_v)} · ${esc((x.agreed_at||'').slice(0,16).replace('T',' '))} · 접수 ${esc((x.created_at||'').slice(0,16).replace('T',' '))}</div>
+    <div class="acts">${['confirmed','paid','cancelled'].filter(s=>s!==x.status).map(s=>`<button class="btn ghost sm" data-id="${r.id}" data-s="${s}">${ST[s]}</button>`).join('')}</div></div>`}).join(''):'<p class="note">해당 없음</p>';
+  $('aList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{
+    const r=rentals.find(x=>String(x.id)===b.dataset.id);if(!r)return;
+    if(b.dataset.s==='confirmed'&&r.data.date){const clash=rentals.some(o=>o.id!==r.id&&o.data.date===r.data.date&&['confirmed','paid'].includes(o.data.status)&&(o.data.bed==='room'||r.data.bed==='room'||o.data.bed===r.data.bed)&&toMin(o.data.start)<toMin(r.data.end)&&toMin(r.data.start)<toMin(o.data.end));if(clash){b.textContent='⚠️ 시간 겹침';return}}
+    const nd={...r.data,status:b.dataset.s,[b.dataset.s+'_at']:new Date().toISOString()};
+    const {error}=await sb.from('rentals').update({data:nd}).eq('id',r.id);if(error){b.textContent='저장 실패';return}
+    await loadRentals();
+  });
+  renderDay();
+}
+window.addEventListener('hashchange',route);
+applyLang();route();
+}
+</script>
+</body>
+</html>
