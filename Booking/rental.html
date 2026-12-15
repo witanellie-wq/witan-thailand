@@ -138,6 +138,7 @@ textarea{min-height:70px}
         <div><label for="f_name" data-t="name"></label><input id="f_name" autocomplete="name"></div>
         <div><label for="f_phone" data-t="phone"></label><input id="f_phone" inputmode="tel" autocomplete="tel"></div>
         <div><label for="f_line" data-t="line"></label><input id="f_line"></div>
+        <div style="grid-column:1/-1"><label for="f_social" data-t="social"></label><input id="f_social" placeholder="instagram.com/… · facebook.com/… · portfolio link"><p class="note" data-t="socialNote"></p></div>
       </div>
       <div style="margin-top:12px"><label for="f_note" data-t="noteL"></label><textarea id="f_note"></textarea></div>
 
@@ -209,7 +210,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TX={
  title:{th:'เช่าพื้นที่ ห้องสัก & เก้าอี้ทำผม',en:'Rent a tattoo room or hair chair',ko:'문신 독방 · 헤어 의자 자리 임대'},
  sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองรายชั่วโมงหรือรายเดือน',en:'For freelancers with their own clients · book by the hour or by the month',ko:'본인 손님이 있는 프리랜서용 · 시간제 또는 월 단위'},
- calHint:{th:'ดูวันว่างแล้วแตะวันที่ต้องการเพื่อจอง · ปิดวันจันทร์',en:'Check availability, then tap a day to book · Closed Mondays',ko:'빈 날짜를 보고 원하는 날을 눌러 예약 · 월요일 휴무'},lgFree:{th:'ว่าง',en:'Free',ko:'비어 있음'},lgPart:{th:'ว่างบางช่วง',en:'Partly booked',ko:'일부 예약'},lgFull:{th:'เต็ม',en:'Full',ko:'마감'},lgRoom:{th:'ห้องสัก',en:'Tattoo room',ko:'문신 독방'},lgHair:{th:'เก้าอี้ว่าง',en:'Hair chairs free',ko:'헤어 의자 남은 수'},errHairFull:{th:'วันนี้เก้าอี้ทำผมเต็มแล้ว',en:'No hair chairs left that day',ko:'그날 헤어 의자가 다 찼어요'},errRoomLong:{th:'ห้องสักถูกเช่ารายสัปดาห์/เดือนในวันนั้น',en:'The tattoo room is rented long-term that day',ko:'그날은 문신 독방이 주·월 단위로 임대 중이에요'},priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
+ social:{th:'IG / Facebook ที่ใช้งานอยู่ (จำเป็น)',en:'Your active Instagram / Facebook (required)',ko:'운영 중인 인스타·페이스북 (필수)'},socialNote:{th:'ถ้าไม่มี ใส่ลิงก์พอร์ตผลงานสั้น ๆ แทนได้ · ร้านมีลูกค้าอยู่ด้วย จึงรับเฉพาะการจองที่ยืนยันตัวตนได้',en:'No account? Add a short portfolio link instead · We share the space with our clients, so we only accept verified bookings',ko:'없으면 간단한 포트폴리오 링크 · 매장에 손님이 있어서 확인된 예약만 받아요'},errSocial:{th:'กรุณาใส่ IG / Facebook หรือลิงก์พอร์ตผลงาน',en:'Please add your Instagram / Facebook or a portfolio link',ko:'인스타·페이스북 또는 포트폴리오 링크를 넣어주세요'},calHint:{th:'ดูวันว่างแล้วแตะวันที่ต้องการเพื่อจอง · ปิดวันจันทร์',en:'Check availability, then tap a day to book · Closed Mondays',ko:'빈 날짜를 보고 원하는 날을 눌러 예약 · 월요일 휴무'},lgFree:{th:'ว่าง',en:'Free',ko:'비어 있음'},lgPart:{th:'ว่างบางช่วง',en:'Partly booked',ko:'일부 예약'},lgFull:{th:'เต็ม',en:'Full',ko:'마감'},lgRoom:{th:'ห้องสัก',en:'Tattoo room',ko:'문신 독방'},lgHair:{th:'เก้าอี้ว่าง',en:'Hair chairs free',ko:'헤어 의자 남은 수'},errHairFull:{th:'วันนี้เก้าอี้ทำผมเต็มแล้ว',en:'No hair chairs left that day',ko:'그날 헤어 의자가 다 찼어요'},errRoomLong:{th:'ห้องสักถูกเช่ารายสัปดาห์/เดือนในวันนั้น',en:'The tattoo room is rented long-term that day',ko:'그날은 문신 독방이 주·월 단위로 임대 중이에요'},priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
  pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักส่วนตัว (จัดได้ 1 หรือ 2 เตียง)',en:'Private tattoo room (1- or 2-bed setup)',ko:'문신 독방 (1배드 또는 2배드 세팅 가능)'},
  pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'โซนผมทั้งหมด 8 เก้าอี้',en:'Whole hair zone, 8 chairs',ko:'헤어존 전체 (의자 8개)'},
  hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capHair:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿540/วัน · รวม VAT',en:'min 2 hr · max ฿540/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿540 · 부가세 포함'},capRoom:{th:'ห้องสักส่วนตัว (จัดได้ 1 หรือ 2 เตียง)',en:'Private tattoo room (1- or 2-bed setup)',ko:'문신 독방 (1배드 또는 2배드 세팅 가능)'},
@@ -308,8 +309,9 @@ $('f').addEventListener('submit',async ev=>{
   const name=$('f_name').value.trim(),phone=$('f_phone').value.trim();
   if(!$('f_agree').checked){$('formWarn').textContent=t('errAgree');return}
   if(!name||!phone||!validate()){$('formWarn').textContent=t('errFill');return}
+  const social=$('f_social').value.trim(); if(social.length<4){$('formWarn').textContent=t('errSocial');$('f_social').focus();return}
   const now=new Date().toISOString();
-  const base={name,phone,line:$('f_line').value.trim(),note:$('f_note').value.trim(),lang,status:'pending',terms_v:TERMS_V,agreed_at:now,created_at:now};
+  const base={name,phone,line:$('f_line').value.trim(),social:$('f_social').value.trim(),note:$('f_note').value.trim(),lang,status:'pending',terms_v:TERMS_V,agreed_at:now,created_at:now};
   let rec;
   if(mode==='hour'){
     await loadBusy($('f_date').value);const c=hourCalc();if(c.err){$('formWarn').textContent=c.err;validate();return}
@@ -407,7 +409,7 @@ function renderAdmin(){
   $('aList').innerHTML=list.length?list.map(r=>{const x=r.data;
     const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${esc(x.hours)}시간) · ${x.kind==='hair-hour'?'헤어 의자':'베드 '+esc(x.bed)}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}`;
     return `<div class="adm-row"><div><span class="pill ${esc(x.status)}">${esc(ST[x.status]||x.status)}</span> <b>${esc(KIND[x.kind]||x.kind)}</b> · <span class="price">${money(x.price)}</span></div>
-    <div>${when}</div><div>${esc(x.name)} · ${esc(x.phone)}${x.line?' · LINE '+esc(x.line):''}</div>
+    <div>${when}</div><div>${esc(x.name)} · ${esc(x.phone)}${x.line?' · LINE '+esc(x.line):''}</div>${x.social?`<div>🔗 ${esc(x.social)}</div>`:''}
     ${x.note?`<div class="muted">${esc(x.note)}</div>`:''}
     <div class="note">수칙 동의 ${esc(x.terms_v)} · ${esc((x.agreed_at||'').slice(0,16).replace('T',' '))} · 접수 ${esc((x.created_at||'').slice(0,16).replace('T',' '))}</div>
     ${x.checkin_at?`<div class="note">🟢 입실 ${esc(x.checkin_at.slice(0,16).replace('T',' '))}${x.checkout_at?' · 🔴 퇴실 '+esc(x.checkout_at.slice(0,16).replace('T',' ')):''}</div>`:''}

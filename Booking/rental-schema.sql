@@ -40,6 +40,7 @@ create policy "anon insert pending" on public.rentals
     and coalesce(data->>'agreed_at','') <> ''
     and coalesce(data->>'name','') <> ''
     and coalesce(data->>'phone','') <> ''
+    and length(coalesce(data->>'social','')) >= 4
   );
 
 -- 2) 빈 시간·달력용 함수 — 이름·연락처 없이 '사용 중인 시간'만 돌려줌
@@ -99,6 +100,7 @@ begin
          case when x->>'chairs' is not null then ' · 의자 '||(x->>'chairs') else '' end || E'\n' ||
          coalesce(x->>'name','') || ' · ' || coalesce(x->>'phone','') ||
          case when coalesce(x->>'line','')<>'' then ' · LINE '||(x->>'line') else '' end ||
+         case when coalesce(x->>'social','')<>'' then E'\\n🔗 '||(x->>'social') else '' end ||
          case when coalesce(x->>'note','')<>'' then E'\n📝 '||(x->>'note') else '' end || E'\n' ||
          'https://witan-thailand.vercel.app/rental.html#staff';
   foreach c in array string_to_array(chats, ',') loop
