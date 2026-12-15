@@ -76,9 +76,9 @@ textarea{min-height:70px}
       <div class="scroll"><table>
         <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="monthly"></th></tr></thead>
         <tbody>
-          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿16,000</td></tr>
-          <tr><td data-t="pHair1"></td><td>–</td><td class="price">฿7,500</td></tr>
-          <tr><td data-t="pHair2"></td><td>–</td><td class="price">฿14,000</td></tr>
+          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿25,000</td></tr>
+          <tr><td data-t="pHair1"></td><td>–</td><td class="price">฿9,000</td></tr>
+          <tr><td data-t="pHair2"></td><td>–</td><td class="price">฿72,000</td></tr>
         </tbody>
       </table></div>
       <p class="note" data-t="incl"></p>
@@ -107,7 +107,7 @@ textarea{min-height:70px}
           <div><label for="f_kind" data-t="space"></label><select id="f_kind">
             <option value="hair-month" data-t="pHair"></option>
             <option value="tattoo-room-month" data-t="pRoom"></option></select></div>
-          <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option></select></div>
+          <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
           <div><label for="f_sdate" data-t="sdate"></label><input type="date" id="f_sdate"></div>
         </div>
         <p class="note" data-t="hairNote"></p>
@@ -180,7 +180,7 @@ const LOGIN_EMAIL='staff@hanahayan.app';
 const TERMS_V='v1-2026-12-14';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
 const RATE={bed:160,room:270}, CAP={bed:750,room:1400};
-const MONTH={'hair-month':{1:7500,2:14000},'tattoo-bed-month':8600,'tattoo-room-month':16000};
+const MONTH={'hair-month':{1:9000,2:18000,3:27000,4:36000,5:45000,6:54000,7:63000,8:72000},'tattoo-room-month':25000};
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,7 +190,7 @@ const TX={
  sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองรายชั่วโมงหรือรายเดือน',en:'For freelancers with their own clients · book by the hour or by the month',ko:'본인 손님이 있는 프리랜서용 · 시간제 또는 월 단위'},
  priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},
  pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักทั้งห้อง (2 เตียง)',en:'Whole tattoo room (2 beds)',ko:'문신 독방 전체 (베드 2개)'},
- pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'เก้าอี้ทำผม 2 ตัว',en:'2 hair chairs',ko:'헤어 의자 2개'},
+ pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'โซนผมทั้งหมด 8 เก้าอี้',en:'Whole hair zone, 8 chairs',ko:'헤어존 전체 (의자 8개)'},
  hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capRoom:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿1,400/วัน · รวม VAT',en:'min 2 hr · max ฿1,400/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿1,400 · 부가세 포함'},
  incl:{th:'รวมห้องน้ำ น้ำ Wi-Fi และแอร์ · ล็อกเกอร์ (เฉพาะรายเดือน) +฿300/เดือน · เปิด อังคาร–อาทิตย์ 10:30–19:30 (หยุดวันจันทร์)',en:'Includes restroom, water, Wi-Fi, A/C · Locker (monthly only) +฿300/month · Open Tue–Sun 10:30–19:30 (closed Mon)',ko:'화장실·물·와이파이·에어컨 포함 · 사물함(월 임대만) 월 +฿300 · 화~일 10:30–19:30 (월 휴무)'},
  tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายเดือน',en:'Apply for monthly rental',ko:'월 단위 신청'},
