@@ -100,7 +100,7 @@ begin
          case when x->>'chairs' is not null then ' · 의자 '||(x->>'chairs') else '' end || E'\n' ||
          coalesce(x->>'name','') || ' · ' || coalesce(x->>'phone','') ||
          case when coalesce(x->>'line','')<>'' then ' · LINE '||(x->>'line') else '' end ||
-         case when coalesce(x->>'social','')<>'' then E'\\n🔗 '||(x->>'social') else '' end ||
+         case when coalesce(x->>'social','')<>'' then E'\n🔗 '||(x->>'social') else '' end ||
          case when coalesce(x->>'note','')<>'' then E'\n📝 '||(x->>'note') else '' end || E'\n' ||
          'https://witan-thailand.vercel.app/rental.html#staff';
   foreach c in array string_to_array(chats, ',') loop
