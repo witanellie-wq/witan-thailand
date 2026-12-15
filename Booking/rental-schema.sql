@@ -83,7 +83,7 @@ grant execute on function public.rental_busy(date, date) to anon, authenticated;
 create extension if not exists pg_net;
 create table if not exists public.rental_config (k text primary key, v text not null);
 alter table public.rental_config enable row level security;  -- 정책 없음 = 외부 접근 불가
--- insert into public.rental_config values ('tg_token','<봇 토큰>'),('tg_chats','<보고방 id>,<직원방 id>')
+-- insert into public.rental_config values ('tg_token','<봇 토큰>'),('tg_chats','<보고방 id>,<직원방 id>')  -- 보고방 + 직원방 둘 다 (직원방에서 입실·퇴실 체크)
 --   on conflict (k) do update set v = excluded.v;
 
 create or replace function public.rental_notify() returns trigger
