@@ -52,7 +52,7 @@ textarea{min-height:70px}
 .done{text-align:center;padding:30px 10px}
 .done .big{font-size:42px}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#eee;white-space:nowrap}
-.pill.pending{background:#fff4d6}.pill.confirmed{background:#dcecff}.pill.paid{background:#d8f0e1}.pill.cancelled{background:#f3d9d6}
+.pill.pending{background:#fff4d6}.pill.confirmed{background:#dcecff}.pill.paid{background:#d8f0e1}.pill.cancelled{background:#f3d9d6}.pill.checkin{background:#c9f0d0}.pill.checkout{background:#e6e6e6}.rchk{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px}.rchk .rmemo{width:100%;margin-top:6px}
 .adm-row{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff}
 .adm-row .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .muted{color:var(--mute)}
@@ -74,11 +74,11 @@ textarea{min-height:70px}
     <div class="card">
       <h2 data-t="priceH"></h2>
       <div class="scroll"><table>
-        <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="monthly"></th></tr></thead>
+        <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="weekly"></th><th data-t="monthly"></th></tr></thead>
         <tbody>
-          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿25,000</td></tr>
-          <tr><td data-t="pHair1"></td><td class="price">฿100/<span data-t="hr"></span><br><span class="note" data-t="capHair"></span></td><td class="price">฿12,000<br><span class="note">1st month ฿9,900</span></td></tr>
-          <tr><td data-t="pHair2"></td><td>–</td><td class="price">฿85,000<br><span class="note">1st month ฿79,999</span></td></tr>
+          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿7,500</td><td class="price">฿25,000</td></tr>
+          <tr><td data-t="pHair1"></td><td class="price">฿100/<span data-t="hr"></span><br><span class="note" data-t="capHair"></span></td><td class="price">฿3,200</td><td class="price">฿12,000</td></tr>
+          <tr><td data-t="pHair2"></td><td>–</td><td>–</td><td class="price">฿85,000</td></tr>
         </tbody>
       </table></div>
       <p class="note" data-t="incl"></p>
@@ -108,6 +108,7 @@ textarea{min-height:70px}
             <option value="hair-month" data-t="pHair"></option>
             <option value="tattoo-room-month" data-t="pRoom"></option></select></div>
           <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+          <div><label for="f_period" data-t="period"></label><select id="f_period"><option value="month" data-t="monthly"></option><option value="week" data-t="weekly"></option></select></div>
           <div><label for="f_sdate" data-t="sdate"></label><input type="date" id="f_sdate"></div>
         </div>
         <p class="note" data-t="hairNote"></p>
@@ -163,7 +164,7 @@ textarea{min-height:70px}
         <div id="aShop"></div>
       </div>
       <div class="tabs" id="aFilter">
-        <button data-s="pending" class="on">대기 รอยืนยัน</button><button data-s="confirmed">확정 ยืนยันแล้ว</button><button data-s="paid">입금 ชำระแล้ว</button><button data-s="cancelled">취소 ยกเลิก</button><button data-s="all">전체</button>
+        <button data-s="pending" class="on">대기 รอยืนยัน</button><button data-s="confirmed">확정 ยืนยันแล้ว</button><button data-s="paid">입금 ชำระแล้ว</button><button data-s="checkin">입실 เข้าแล้ว</button><button data-s="checkout">퇴실 ออกแล้ว</button><button data-s="cancelled">취소 ยกเลิก</button><button data-s="all">전체</button>
       </div>
       <div id="aList"></div>
       <p><button class="btn ghost sm" id="logoutBtn">로그아웃</button></p>
@@ -180,7 +181,9 @@ const LOGIN_EMAIL='staff@hanahayan.app';
 const TERMS_V='v1-2026-12-14';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
 const RATE={bed:160,room:270,hair:100}, CAP={bed:750,room:1400,hair:540};
-const MONTH={'hair-month':{1:12000,2:22000,3:33000,4:44000,5:55000,6:66000,7:77000,8:85000},'tattoo-room-month':25000};
+const MONTH={'hair-month':{1:12000,2:24000,3:36000,4:48000,5:60000,6:72000,7:84000,8:85000},'tattoo-room-month':25000};
+const WEEK={'hair-month':n=>3200*n,'tattoo-room-month':()=>7500};
+function longPrice(k,n,per){return per==='week'?WEEK[k](+n):(k==='hair-month'?MONTH[k][n]:MONTH[k]);}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -188,12 +191,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TX={
  title:{th:'เช่าพื้นที่ ห้องสัก & เก้าอี้ทำผม',en:'Rent a tattoo room or hair chair',ko:'문신 독방 · 헤어 의자 자리 임대'},
  sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองรายชั่วโมงหรือรายเดือน',en:'For freelancers with their own clients · book by the hour or by the month',ko:'본인 손님이 있는 프리랜서용 · 시간제 또는 월 단위'},
- priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},
+ priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
  pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักทั้งห้อง (2 เตียง)',en:'Whole tattoo room (2 beds)',ko:'문신 독방 전체 (베드 2개)'},
  pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'โซนผมทั้งหมด 8 เก้าอี้',en:'Whole hair zone, 8 chairs',ko:'헤어존 전체 (의자 8개)'},
  hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capHair:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿540/วัน · รวม VAT',en:'min 2 hr · max ฿540/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿540 · 부가세 포함'},capRoom:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿1,400/วัน · รวม VAT',en:'min 2 hr · max ฿1,400/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿1,400 · 부가세 포함'},
  incl:{th:'รวมห้องน้ำ น้ำ Wi-Fi และแอร์ · ล็อกเกอร์ (เฉพาะรายเดือน) +฿300/เดือน · เปิด อังคาร–อาทิตย์ 10:30–19:30 (หยุดวันจันทร์)',en:'Includes restroom, water, Wi-Fi, A/C · Locker (monthly only) +฿300/month · Open Tue–Sun 10:30–19:30 (closed Mon)',ko:'화장실·물·와이파이·에어컨 포함 · 사물함(월 임대만) 월 +฿300 · 화~일 10:30–19:30 (월 휴무)'},
- tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายเดือน',en:'Apply for monthly rental',ko:'월 단위 신청'},
+ tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายสัปดาห์ / รายเดือน',en:'Weekly / monthly rental',ko:'주간·월 임대 신청'},
  date:{th:'วันที่',en:'Date',ko:'날짜'},start:{th:'เวลาเริ่ม',en:'Start',ko:'시작'},hours:{th:'จำนวนชั่วโมง',en:'Hours',ko:'시간'},
  bed1:{th:'เตียง 1',en:'Bed 1',ko:'베드 1'},bed2:{th:'เตียง 2',en:'Bed 2',ko:'베드 2'},
  legend:{th:'แถบสีเทา = ไม่ว่าง · สีเขียว = เวลาที่คุณเลือก',en:'Grey = taken · Green = your selection',ko:'회색 = 사용 중 · 초록 = 선택한 시간'},
@@ -269,12 +272,12 @@ function hourCalc(){
 function validate(){
   let total=0, ok=true;
   if(mode==='hour'){const c=hourCalc();total=c.price;$('hourWarn').textContent=c.err;ok=!c.err&&!!c.d;drawTL($('tl'),blocks(busy,c.d),c.d&&c.bed!=='hair'?{bed:c.bed,s:c.s,e:c.e}:null);}
-  else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';total=k==='hair-month'?MONTH[k][$('f_chairs').value]:MONTH[k];ok=!!$('f_sdate').value&&$('f_sdate').value>=today();}
-  $('totalAmt').textContent=money(total)+(mode==='month'?' /'+(lang==='en'?'month':lang==='ko'?'월':'เดือน'):'');
+  else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';total=longPrice(k,$('f_chairs').value,$('f_period').value);ok=!!$('f_sdate').value&&$('f_sdate').value>=today();}
+  const wk=$('f_period').value==='week';$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):'');
   $('submitBtn').disabled=!ok||!$('f_agree').checked;
   return ok;
 }
-['f_space','f_hours','f_kind','f_chairs','f_sdate','f_agree'].forEach(id=>$(id).addEventListener('change',validate));
+['f_space','f_hours','f_kind','f_chairs','f_period','f_sdate','f_agree'].forEach(id=>$(id).addEventListener('change',validate));
 $('f_start').addEventListener('change',()=>{fillHours();validate()});
 $('f_date').addEventListener('change',async()=>{await loadBusy($('f_date').value);validate()});
 $('f_date').min=today();$('f_sdate').min=today();
@@ -291,7 +294,7 @@ $('f').addEventListener('submit',async ev=>{
     await loadBusy($('f_date').value);const c=hourCalc();if(c.err){$('formWarn').textContent=c.err;validate();return}
     rec={...base,kind:c.bed==='room'?'tattoo-room':c.bed==='hair'?'hair-hour':'tattoo-bed',bed:c.bed,date:c.d,start:fmtMin(c.s),end:fmtMin(c.e),hours:c.h,price:c.price};
   }else{
-    const k=$('f_kind').value;rec={...base,kind:k,chairs:k==='hair-month'?+$('f_chairs').value:null,startDate:$('f_sdate').value,price:k==='hair-month'?MONTH[k][$('f_chairs').value]:MONTH[k]};
+    const k=$('f_kind').value,per=$('f_period').value;rec={...base,kind:per==='week'?k.replace('-month','-week'):k,period:per,chairs:k==='hair-month'?+$('f_chairs').value:null,startDate:$('f_sdate').value,price:longPrice(k,$('f_chairs').value,per)};
   }
   $('submitBtn').disabled=true;
   const {error}=await sb.from('rentals').insert({id:Date.now()*1000+Math.floor(Math.random()*1000),data:rec});
@@ -302,8 +305,9 @@ $('againBtn').onclick=()=>{$('f').reset();$('f').hidden=false;$('doneBox').hidde
 
 /* ───────── 직원·관리자 ───────── */
 let rentals=[], aFilter='pending', chan=null;
-const ST={pending:'대기 รอยืนยัน',confirmed:'확정 ยืนยันแล้ว',paid:'입금 ชำระแล้ว',cancelled:'취소 ยกเลิก'};
-const KIND={'hair-hour':'헤어 의자 시간제','tattoo-bed':'문신 베드 시간제','tattoo-room':'문신 독방 전체 시간제','hair-month':'헤어 의자 월','tattoo-bed-month':'문신 베드 월','tattoo-room-month':'문신 독방 월'};
+const ST={pending:'대기 รอยืนยัน',confirmed:'확정 ยืนยันแล้ว',paid:'입금 ชำระแล้ว',checkin:'입실 เข้าแล้ว',checkout:'퇴실 ออกแล้ว',cancelled:'취소 ยกเลิก'};
+const RCHK=[['clean','청소·정리 ทำความสะอาด'],['equip','가구·장비 이상 없음 อุปกรณ์ปกติ'],['trash','쓰레기·소모품 수거 เก็บขยะ'],['power','에어컨·조명 끔 ปิดแอร์/ไฟ'],['key','사물함·열쇠 반납 คืนกุญแจ']];
+const KIND={'hair-hour':'헤어 의자 시간제','tattoo-bed':'문신 베드 시간제','tattoo-room':'문신 독방 전체 시간제','hair-month':'헤어 의자 월','hair-week':'헤어 의자 주간','tattoo-room-week':'문신 독방 주간','tattoo-bed-month':'문신 베드 월','tattoo-room-month':'문신 독방 월'};
 async function route(){
   const staff=location.hash==='#staff';
   $('pub').hidden=staff;$('staff').hidden=!staff;
@@ -339,11 +343,16 @@ function renderAdmin(){
     <div>${when}</div><div>${esc(x.name)} · ${esc(x.phone)}${x.line?' · LINE '+esc(x.line):''}</div>
     ${x.note?`<div class="muted">${esc(x.note)}</div>`:''}
     <div class="note">수칙 동의 ${esc(x.terms_v)} · ${esc((x.agreed_at||'').slice(0,16).replace('T',' '))} · 접수 ${esc((x.created_at||'').slice(0,16).replace('T',' '))}</div>
-    <div class="acts">${['confirmed','paid','cancelled'].filter(s=>s!==x.status).map(s=>`<button class="btn ghost sm" data-id="${r.id}" data-s="${s}">${ST[s]}</button>`).join('')}</div></div>`}).join(''):'<p class="note">해당 없음</p>';
+    ${x.checkin_at?`<div class="note">🟢 입실 ${esc(x.checkin_at.slice(0,16).replace('T',' '))}${x.checkout_at?' · 🔴 퇴실 '+esc(x.checkout_at.slice(0,16).replace('T',' ')):''}</div>`:''}
+    ${x.roomCheck?`<div class="note">룸 체크: ${RCHK.map(([k,l])=>(x.roomCheck[k]?'✅':'❌')+' '+l.split(' ')[0]).join(' · ')}${x.roomCheck.memo?' · '+esc(x.roomCheck.memo):''}</div>`:''}
+    ${x.status==='checkin'?`<div class="rchk" data-id="${r.id}"><b>퇴실 전 룸 컨디션 체크 · เช็กห้องก่อนออก</b>${RCHK.map(([k,l])=>`<label style="display:block"><input type="checkbox" data-k="${k}"> ${l}</label>`).join('')}<input class="rmemo" placeholder="메모 (파손·분실 등) · หมายเหตุ"></div>`:''}
+    <div class="acts">${(x.status==='checkin'?['checkout']:x.status==='checkout'?[]:['confirmed','paid','checkin','cancelled'].filter(s=>s!==x.status)).map(s=>`<button class="btn ghost sm" data-id="${r.id}" data-s="${s}">${s==='checkin'?'🟢 ':s==='checkout'?'🔴 ':''}${ST[s]}</button>`).join('')}</div></div>`}).join(''):'<p class="note">해당 없음</p>';
   $('aList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{
     const r=rentals.find(x=>String(x.id)===b.dataset.id);if(!r)return;
-    if(b.dataset.s==='confirmed'&&r.data.date&&r.data.kind!=='hair-hour'){const clash=rentals.some(o=>o.id!==r.id&&o.data.date===r.data.date&&['confirmed','paid'].includes(o.data.status)&&(o.data.bed==='room'||r.data.bed==='room'||o.data.bed===r.data.bed)&&toMin(o.data.start)<toMin(r.data.end)&&toMin(r.data.start)<toMin(o.data.end));if(clash){b.textContent='⚠️ 시간 겹침';return}}
-    const nd={...r.data,status:b.dataset.s,[b.dataset.s+'_at']:new Date().toISOString()};
+    if(b.dataset.s==='confirmed'&&r.data.date&&r.data.kind!=='hair-hour'){const clash=rentals.some(o=>o.id!==r.id&&o.data.date===r.data.date&&['confirmed','paid','checkin'].includes(o.data.status)&&(o.data.bed==='room'||r.data.bed==='room'||o.data.bed===r.data.bed)&&toMin(o.data.start)<toMin(r.data.end)&&toMin(r.data.start)<toMin(o.data.end));if(clash){b.textContent='⚠️ 시간 겹침';return}}
+    let extra={};
+    if(b.dataset.s==='checkout'){const box=$('aList').querySelector(`.rchk[data-id="${r.id}"]`);const rc={};box.querySelectorAll('input[type=checkbox]').forEach(c=>rc[c.dataset.k]=c.checked);rc.memo=box.querySelector('.rmemo').value.trim();if(RCHK.some(([k])=>!rc[k])&&!rc.memo){b.textContent='⚠️ 체크 안 된 항목은 메모 필수';return}extra={roomCheck:rc};}
+    const nd={...r.data,...extra,status:b.dataset.s,[b.dataset.s+'_at']:new Date().toISOString()};
     const {error}=await sb.from('rentals').update({data:nd}).eq('id',r.id);if(error){b.textContent='저장 실패';return}
     await loadRentals();
   });
