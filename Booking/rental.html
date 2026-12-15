@@ -76,10 +76,10 @@ textarea{min-height:70px}
       <div class="scroll"><table>
         <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="monthly"></th></tr></thead>
         <tbody>
-          <tr><td data-t="pBed"></td><td class="price">฿150/<span data-t="hr"></span><br><span class="note" data-t="capBed"></span></td><td class="price">฿8,000</td></tr>
-          <tr><td data-t="pRoom"></td><td class="price">฿250/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿15,000</td></tr>
-          <tr><td data-t="pHair1"></td><td>–</td><td class="price">฿7,000</td></tr>
-          <tr><td data-t="pHair2"></td><td>–</td><td class="price">฿13,000</td></tr>
+          <tr><td data-t="pBed"></td><td class="price">฿160/<span data-t="hr"></span><br><span class="note" data-t="capBed"></span></td><td class="price">฿8,600</td></tr>
+          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿16,000</td></tr>
+          <tr><td data-t="pHair1"></td><td>–</td><td class="price">฿7,500</td></tr>
+          <tr><td data-t="pHair2"></td><td>–</td><td class="price">฿14,000</td></tr>
         </tbody>
       </table></div>
       <p class="note" data-t="incl"></p>
@@ -181,8 +181,8 @@ const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
 const LOGIN_EMAIL='staff@hanahayan.app';
 const TERMS_V='v1-2026-12-14';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
-const RATE={bed:150,room:250}, CAP={bed:700,room:1300};
-const MONTH={'hair-month':{1:7000,2:13000},'tattoo-bed-month':8000,'tattoo-room-month':15000};
+const RATE={bed:160,room:270}, CAP={bed:750,room:1400};
+const MONTH={'hair-month':{1:7500,2:14000},'tattoo-bed-month':8600,'tattoo-room-month':16000};
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,7 +193,7 @@ const TX={
  priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},
  pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักทั้งห้อง (2 เตียง)',en:'Whole tattoo room (2 beds)',ko:'문신 독방 전체 (베드 2개)'},
  pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'เก้าอี้ทำผม 2 ตัว',en:'2 hair chairs',ko:'헤어 의자 2개'},
- hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿700/วัน',en:'min 2 hr · max ฿700/day',ko:'최소 2시간 · 하루 최대 ฿700'},capRoom:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿1,300/วัน',en:'min 2 hr · max ฿1,300/day',ko:'최소 2시간 · 하루 최대 ฿1,300'},
+ hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capRoom:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿1,400/วัน · รวม VAT',en:'min 2 hr · max ฿1,400/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿1,400 · 부가세 포함'},
  incl:{th:'รวมห้องน้ำ น้ำ Wi-Fi แอร์ และล็อกเกอร์ 1 ตู้ · เปิด อังคาร–อาทิตย์ 10:30–19:30 (หยุดวันจันทร์)',en:'Includes restroom, water, Wi-Fi, A/C and 1 locker · Open Tue–Sun 10:30–19:30 (closed Mon)',ko:'화장실·물·와이파이·에어컨·사물함 1개 포함 · 화~일 10:30–19:30 (월 휴무)'},
  tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายเดือน',en:'Apply for monthly rental',ko:'월 단위 신청'},
  date:{th:'วันที่',en:'Date',ko:'날짜'},start:{th:'เวลาเริ่ม',en:'Start',ko:'시작'},hours:{th:'จำนวนชั่วโมง',en:'Hours',ko:'시간'},
