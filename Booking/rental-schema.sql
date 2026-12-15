@@ -42,22 +42,32 @@ create policy "anon insert pending" on public.rentals
     and coalesce(data->>'phone','') <> ''
   );
 
--- 2) 빈 시간 확인용 함수 — 이름·연락처 없이 '사용 중인 시간'만 돌려줌
---    · 임대 예약(취소 제외)
---    · 기존 부킹 사이트의 문신 예약(캔슬·연기대기 제외) → 베드 1 사용으로 표시
+-- 2) 빈 시간·달력용 함수 — 이름·연락처 없이 '사용 중인 시간'만 돌려줌
+--    · 시간제 임대(문신 독방·헤어 의자), 주·월 임대(시작일·기간·의자 수)
+--    · 기존 부킹 사이트의 문신 예약(캔슬·연기대기 제외) → 문신 독방 사용으로 표시
+drop function if exists public.rental_busy(date, date);
 create or replace function public.rental_busy(d_from date, d_to date)
-returns table(d text, t_start text, t_end text, bed text, src text)
+returns table(d text, t_start text, t_end text, bed text, src text, kind text, chairs int, s_date text, period text)
 language sql
 security definer
 set search_path = public
 as $$
-  select data->>'date', data->>'start', data->>'end', coalesce(data->>'bed','room'), 'rental'
+  select data->>'date', data->>'start', data->>'end', coalesce(data->>'bed','room'), 'rental',
+         data->>'kind', null::int, null, null
     from rentals
-   where coalesce(data->>'status','') <> 'cancelled'
-     and data->>'kind' in ('tattoo-bed','tattoo-room')
+   where coalesce(data->>'status','') not in ('cancelled','checkout')
+     and data->>'kind' in ('tattoo-bed','tattoo-room','hair-hour')
      and (data->>'date') between d_from::text and d_to::text
   union all
-  select data->>'date', data->>'time', null, '1', 'shop'
+  select null, null, null, null, 'rental', data->>'kind', coalesce((data->>'chairs')::int,1),
+         data->>'startDate', coalesce(data->>'period','month')
+    from rentals
+   where coalesce(data->>'status','') not in ('cancelled','checkout')
+     and data->>'kind' in ('hair-month','hair-week','tattoo-room-month','tattoo-room-week')
+     and (data->>'startDate') <= d_to::text
+     and (data->>'startDate') >= (d_from - interval '1 month')::date::text
+  union all
+  select data->>'date', data->>'time', null, 'room', 'shop', 'shop-tattoo', null, null, null
     from bookings
    where jsonb_typeof(data->'tat') = 'object'
      and coalesce(data->>'status','') not in ('캔슬','연기대기')
@@ -66,6 +76,43 @@ $$;
 
 revoke all on function public.rental_busy(date, date) from public;
 grant execute on function public.rental_busy(date, date) to anon, authenticated;
+
+-- 2-1) 새 렌탈 신청 → 텔레그램 알림 (pg_net)
+--      아래 rental_config 에 봇 토큰과 채팅방 id 를 한 번만 넣으면 됨
+create extension if not exists pg_net;
+create table if not exists public.rental_config (k text primary key, v text not null);
+alter table public.rental_config enable row level security;  -- 정책 없음 = 외부 접근 불가
+-- insert into public.rental_config values ('tg_token','<봇 토큰>'),('tg_chats','<보고방 id>,<직원방 id>')
+--   on conflict (k) do update set v = excluded.v;
+
+create or replace function public.rental_notify() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare tok text; chats text; c text; msg text; x jsonb := new.data;
+begin
+  select v into tok from rental_config where k='tg_token';
+  select v into chats from rental_config where k='tg_chats';
+  if tok is null or chats is null then return new; end if;
+  msg := '🪑 렌탈 신청 · คำขอเช่า' || E'\n' ||
+         coalesce(x->>'kind','') || ' · ฿' || coalesce(x->>'price','') || E'\n' ||
+         coalesce(x->>'date', x->>'startDate','') || ' ' || coalesce(x->>'start','') ||
+         case when x->>'end' is not null then '–'||(x->>'end') else '' end ||
+         case when x->>'chairs' is not null then ' · 의자 '||(x->>'chairs') else '' end || E'\n' ||
+         coalesce(x->>'name','') || ' · ' || coalesce(x->>'phone','') ||
+         case when coalesce(x->>'line','')<>'' then ' · LINE '||(x->>'line') else '' end ||
+         case when coalesce(x->>'note','')<>'' then E'\n📝 '||(x->>'note') else '' end || E'\n' ||
+         'https://witan-thailand.vercel.app/rental.html#staff';
+  foreach c in array string_to_array(chats, ',') loop
+    perform net.http_post(
+      url := 'https://api.telegram.org/bot'||tok||'/sendMessage',
+      body := jsonb_build_object('chat_id', trim(c), 'text', msg),
+      headers := '{"Content-Type":"application/json"}'::jsonb);
+  end loop;
+  return new;
+end $$;
+
+drop trigger if exists trg_rental_notify on public.rentals;
+create trigger trg_rental_notify after insert on public.rentals
+  for each row execute function public.rental_notify();
 
 -- 3) Realtime (직원 화면 자동 갱신)
 do $$

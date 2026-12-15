@@ -36,6 +36,17 @@ textarea{min-height:70px}
 .total{display:flex;justify-content:space-between;align-items:baseline;background:var(--gold2);border-radius:12px;padding:12px 16px;margin:14px 0}
 .total b{font-size:26px}
 .timeline{display:grid;gap:6px;margin-top:10px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-head button{border:1px solid var(--line);background:#fff;border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal .dow{font-size:11px;text-align:center;color:#8a8178;padding:2px 0}
+.cal .day{border:1px solid var(--line);border-radius:10px;padding:5px 4px;min-height:62px;background:#fff;cursor:pointer;font-size:11px;line-height:1.35;text-align:left}
+.cal .day b{display:block;font-size:13px;margin-bottom:2px}
+.cal .day.off{background:#f3f1ee;color:#b9b2aa;cursor:default}
+.cal .day.sel{outline:2px solid var(--gold)}
+.cal .day .r,.cal .day .h{display:block;border-radius:4px;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden}
+.cal .ok{background:#dff1e5;color:#21603a}.cal .part{background:#fff1d1;color:#7a5a12}.cal .full{background:#f6d9d5;color:#8a2a1f}
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:8px}.cal-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .tl-row{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;font-size:13px}
 .tl-bar{position:relative;height:26px;background:#f4efe9;border-radius:6px;overflow:hidden}
 .tl-blk{position:absolute;top:0;bottom:0;background:var(--busy);border-left:2px solid #b7aca1}
@@ -82,6 +93,13 @@ textarea{min-height:70px}
         </tbody>
       </table></div>
       <p class="note" data-t="incl"></p>
+    </div>
+
+    <div class="card" id="calCard">
+      <div class="cal-head"><button type="button" id="calPrev" aria-label="prev">‹</button><h2 id="calTitle" style="margin:0"></h2><button type="button" id="calNext" aria-label="next">›</button></div>
+      <p class="note" data-t="calHint"></p>
+      <div class="cal" id="cal"></div>
+      <div class="cal-legend"><span><i class="ok"></i><span data-t="lgFree"></span></span><span><i class="part"></i><span data-t="lgPart"></span></span><span><i class="full"></i><span data-t="lgFull"></span></span><span>🖋 <span data-t="lgRoom"></span> · 💇 <span data-t="lgHair"></span></span></div>
     </div>
 
     <div class="tabs"><button data-tab="hour" class="on" data-t="tabHour"></button><button data-tab="month" data-t="tabMonth"></button></div>
@@ -178,7 +196,7 @@ textarea{min-height:70px}
 const SUPABASE_URL='https://fxybjauokblmwhpupwzd.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
 const LOGIN_EMAIL='staff@hanahayan.app';
-const TERMS_V='v2-2026-12-15';
+const TERMS_V='v3-2026-12-15';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
 const RATE={bed:160,room:270,hair:100}, CAP={bed:750,room:1400,hair:540};
 const MONTH={'hair-month':{1:12000,2:24000,3:36000,4:48000,5:60000,6:72000,7:84000,8:85000},'tattoo-room-month':25000};
@@ -191,7 +209,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TX={
  title:{th:'เช่าพื้นที่ ห้องสัก & เก้าอี้ทำผม',en:'Rent a tattoo room or hair chair',ko:'문신 독방 · 헤어 의자 자리 임대'},
  sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองรายชั่วโมงหรือรายเดือน',en:'For freelancers with their own clients · book by the hour or by the month',ko:'본인 손님이 있는 프리랜서용 · 시간제 또는 월 단위'},
- priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
+ calHint:{th:'ดูวันว่างแล้วแตะวันที่ต้องการเพื่อจอง · ปิดวันจันทร์',en:'Check availability, then tap a day to book · Closed Mondays',ko:'빈 날짜를 보고 원하는 날을 눌러 예약 · 월요일 휴무'},lgFree:{th:'ว่าง',en:'Free',ko:'비어 있음'},lgPart:{th:'ว่างบางช่วง',en:'Partly booked',ko:'일부 예약'},lgFull:{th:'เต็ม',en:'Full',ko:'마감'},lgRoom:{th:'ห้องสัก',en:'Tattoo room',ko:'문신 독방'},lgHair:{th:'เก้าอี้ว่าง',en:'Hair chairs free',ko:'헤어 의자 남은 수'},errHairFull:{th:'วันนี้เก้าอี้ทำผมเต็มแล้ว',en:'No hair chairs left that day',ko:'그날 헤어 의자가 다 찼어요'},errRoomLong:{th:'ห้องสักถูกเช่ารายสัปดาห์/เดือนในวันนั้น',en:'The tattoo room is rented long-term that day',ko:'그날은 문신 독방이 주·월 단위로 임대 중이에요'},priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
  pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักส่วนตัว (จัดได้ 1 หรือ 2 เตียง)',en:'Private tattoo room (1- or 2-bed setup)',ko:'문신 독방 (1배드 또는 2배드 세팅 가능)'},
  pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'โซนผมทั้งหมด 8 เก้าอี้',en:'Whole hair zone, 8 chairs',ko:'헤어존 전체 (의자 8개)'},
  hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capHair:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿540/วัน · รวม VAT',en:'min 2 hr · max ฿540/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿540 · 부가세 포함'},capRoom:{th:'ห้องสักส่วนตัว (จัดได้ 1 หรือ 2 เตียง)',en:'Private tattoo room (1- or 2-bed setup)',ko:'문신 독방 (1배드 또는 2배드 세팅 가능)'},
@@ -216,9 +234,9 @@ const TX={
  errSend:{th:'ส่งไม่สำเร็จ กรุณาลองใหม่ หรือโทร 091-720-3933',en:'Could not send. Try again or call 091-720-3933',ko:'전송 실패. 다시 시도하거나 091-720-3933'}
 };
 const RULES={
- th:['ใช้พื้นที่ได้เฉพาะเวลาที่จองไว้ ภายในเวลาทำการ อังคาร–อาทิตย์ 10:30–19:30','ชำระเงินล่วงหน้าเต็มจำนวนหลังร้านยืนยัน · รายชั่วโมง/วัน/สัปดาห์ ไม่มีมัดจำ · รายเดือน: มัดจำห้องสัก ฿5,000 / เก้าอี้ทำผม ฿2,000 ต่อตัว (ทั้งโซน ฿10,000) คืนเต็มจำนวนเมื่อเช็กห้องเรียบร้อย · หักค่าซ่อมหากเสียหาย หรือหากไม่แจ้งออกล่วงหน้า 30 วัน','⚠️ ห้ามให้หมึก สีย้อมผม หรือน้ำยาเปื้อนพื้น เตียง และเก้าอี้ — ปูแผ่นรองทุกครั้ง หากเปื้อนต้องเช็ดทำความสะอาดทันที คราบที่ล้างไม่ออกจะคิดค่าทำความสะอาด/ซ่อมตามจริง','ผู้เช่ารับผิดชอบงานบริการ ลูกค้า การรับเงินจากลูกค้า ใบยินยอม และผลข้างเคียงทั้งหมดด้วยตนเอง ร้านไม่มีส่วนรับผิดชอบ','นำอุปกรณ์ หมึก เข็ม และวัสดุสิ้นเปลืองมาเอง · ใช้เข็มครั้งเดียว ฆ่าเชื้อตามมาตรฐาน และทิ้งของมีคม/ขยะติดเชื้ออย่างถูกต้อง','ทำความสะอาดพื้นที่หลังใช้งานทุกครั้ง · หากทำอุปกรณ์ของร้านเสียหาย ผู้เช่ารับผิดชอบค่าเสียหาย','ห้ามให้บริการที่ซ้ำกับเมนูของร้าน (เช่น BB Glow, HIFU) และห้ามชักชวนลูกค้าของร้าน','ห้ามสูบบุหรี่ ห้ามส่งกลิ่นแรงหรือเสียงดังรบกวนลูกค้าอื่น','ยกเลิกหรือเลื่อนล่วงหน้าอย่างน้อย 24 ชม. มิฉะนั้นไม่คืนเงิน','ร้านขอดูผลงานก่อนอนุมัติ และมีสิทธิ์ปฏิเสธหรือยกเลิกการเช่าหากผิดข้อตกลง'],
- en:['Use the space only during your booked time, within opening hours Tue–Sun 10:30–19:30','Pay in full in advance after we confirm · No deposit for hourly/daily/weekly · Monthly deposit: tattoo room ฿5,000 / hair chair ฿2,000 each (whole zone ฿10,000), fully refunded after the room check · repairs, or leaving without 30 days notice, are deducted','⚠️ Do not let ink, hair dye or chemicals stain the floor, beds or chairs — always lay a protective sheet and wipe spills immediately. Stains that cannot be removed are charged at actual cleaning/repair cost','You are fully responsible for your services, your clients, client payments, consent forms and any side effects. The shop takes no responsibility','Bring your own equipment, ink, needles and consumables · single-use needles, proper sterilisation, proper disposal of sharps and clinical waste','Clean the space after every use · you pay for any damage to shop equipment','Do not offer services on the shop menu (e.g. BB Glow, HIFU) or solicit shop clients','No smoking, strong smells or loud noise','Cancel or reschedule at least 24 hours ahead, otherwise no refund','We review your portfolio before approval and may refuse or end a rental that breaks these rules'],
- ko:['예약한 시간에만, 영업시간(화~일 10:30–19:30) 안에서 사용','매장 확정 후 전액 선불 · 시간·일·주 단위는 보증금 없음 · 월 단위 보증금: 문신 독방 ฿5,000 / 헤어 의자 1개당 ฿2,000 (헤어존 전체 ฿10,000), 퇴실 룸 체크 이상 없으면 전액 반환 · 파손 수리비나 30일 전 미통보 시 차감','⚠️ 잉크·염색약·약제가 바닥·베드·의자에 묻지 않게 할 것 — 항상 보호 시트를 깔고, 묻으면 즉시 닦기. 지워지지 않는 얼룩은 실제 청소·수리비 청구','시술·손님·손님 결제·동의서·부작용 책임은 모두 임차인 본인 · 매장은 책임지지 않음','장비·잉크·바늘·소모품은 본인 지참 · 일회용 바늘, 소독 기준 준수, 날카로운 폐기물·감염성 폐기물 적법 처리','사용 후 청소 · 매장 비품 파손 시 임차인 배상','매장 메뉴(BB글로우·하이푸 등)와 겹치는 시술 금지, 매장 손님 유치 금지','흡연·강한 냄새·소음 금지','취소·변경은 24시간 전까지, 그 이후는 환불 없음','승인 전 포트폴리오 확인 · 수칙 위반 시 거절·계약 해지 가능']
+ th:['ใช้พื้นที่ได้เฉพาะเวลาที่จองไว้ ภายในเวลาทำการ อังคาร–อาทิตย์ 10:30–19:30','ชำระเงินล่วงหน้าเต็มจำนวนหลังร้านยืนยัน · รายชั่วโมง/วัน/สัปดาห์ ไม่มีมัดจำ · รายเดือน: มัดจำห้องสัก ฿5,000 / เก้าอี้ทำผม ฿2,000 ต่อตัว (ทั้งโซน ฿10,000) คืนเต็มจำนวนเมื่อเช็กห้องเรียบร้อย · หักค่าซ่อมหากเสียหาย หรือหากไม่แจ้งออกล่วงหน้า 30 วัน','⚠️ ห้ามให้หมึก สีย้อมผม หรือน้ำยาเปื้อนพื้น เตียง และเก้าอี้ — ปูแผ่นรองทุกครั้ง หากเปื้อนต้องเช็ดทำความสะอาดทันที คราบที่ล้างไม่ออกจะคิดค่าทำความสะอาด/ซ่อมตามจริง','ผู้เช่ารับผิดชอบงานบริการ ลูกค้า การรับเงินจากลูกค้า ใบยินยอม และผลข้างเคียงทั้งหมดด้วยตนเอง ร้านไม่มีส่วนรับผิดชอบ','นำอุปกรณ์ หมึก เข็ม และวัสดุสิ้นเปลืองมาเอง · ใช้เข็มครั้งเดียว ฆ่าเชื้อตามมาตรฐาน และทิ้งของมีคม/ขยะติดเชื้ออย่างถูกต้อง','ทำความสะอาดพื้นที่หลังใช้งานทุกครั้ง · หากทำอุปกรณ์ของร้านเสียหาย ผู้เช่ารับผิดชอบค่าเสียหาย','ห้ามให้บริการที่ซ้ำกับเมนูของร้าน (เช่น BB Glow, HIFU) · ลูกค้าของคุณเองพามาได้เต็มที่ แต่ไม่เสนอขายบริการให้ลูกค้าที่มาใช้บริการของร้าน','ห้ามสูบบุหรี่ ห้ามส่งกลิ่นแรงหรือเสียงดังรบกวนลูกค้าอื่น','ยกเลิกหรือเลื่อนได้ฟรีก่อนเวลาจอง 3 ชม. · ไม่มาโดยไม่แจ้ง ไม่คืนเงิน','ร้านขอดูผลงานก่อนอนุมัติ และมีสิทธิ์ปฏิเสธหรือยกเลิกการเช่าหากผิดข้อตกลง'],
+ en:['Use the space only during your booked time, within opening hours Tue–Sun 10:30–19:30','Pay in full in advance after we confirm · No deposit for hourly/daily/weekly · Monthly deposit: tattoo room ฿5,000 / hair chair ฿2,000 each (whole zone ฿10,000), fully refunded after the room check · repairs, or leaving without 30 days notice, are deducted','⚠️ Do not let ink, hair dye or chemicals stain the floor, beds or chairs — always lay a protective sheet and wipe spills immediately. Stains that cannot be removed are charged at actual cleaning/repair cost','You are fully responsible for your services, your clients, client payments, consent forms and any side effects. The shop takes no responsibility','Bring your own equipment, ink, needles and consumables · single-use needles, proper sterilisation, proper disposal of sharps and clinical waste','Clean the space after every use · you pay for any damage to shop equipment','Do not offer services on the shop menu (e.g. BB Glow, HIFU) · Bring and promote your own clients freely — just don’t sell to the shop’s own clients','No smoking, strong smells or loud noise','Free cancellation or rescheduling up to 3 hours before · No-shows are not refunded','We review your portfolio before approval and may refuse or end a rental that breaks these rules'],
+ ko:['예약한 시간에만, 영업시간(화~일 10:30–19:30) 안에서 사용','매장 확정 후 전액 선불 · 시간·일·주 단위는 보증금 없음 · 월 단위 보증금: 문신 독방 ฿5,000 / 헤어 의자 1개당 ฿2,000 (헤어존 전체 ฿10,000), 퇴실 룸 체크 이상 없으면 전액 반환 · 파손 수리비나 30일 전 미통보 시 차감','⚠️ 잉크·염색약·약제가 바닥·베드·의자에 묻지 않게 할 것 — 항상 보호 시트를 깔고, 묻으면 즉시 닦기. 지워지지 않는 얼룩은 실제 청소·수리비 청구','시술·손님·손님 결제·동의서·부작용 책임은 모두 임차인 본인 · 매장은 책임지지 않음','장비·잉크·바늘·소모품은 본인 지참 · 일회용 바늘, 소독 기준 준수, 날카로운 폐기물·감염성 폐기물 적법 처리','사용 후 청소 · 매장 비품 파손 시 임차인 배상','매장 메뉴(BB글로우·하이푸 등)와 겹치는 시술 금지, 본인 손님은 얼마든지 데려와도 되지만, 하나하얀에 온 손님에게 따로 영업하지 않기','흡연·강한 냄새·소음 금지','예약 3시간 전까지 취소·변경 무료 · 연락 없이 안 오면 환불 없음','승인 전 포트폴리오 확인 · 수칙 위반 시 거절·계약 해지 가능']
 };
 let lang='th';try{lang=localStorage.getItem('hh_rent_lang')||'th'}catch(e){}
 const t=k=>(TX[k]&&(TX[k][lang]||TX[k].th))||'';
@@ -228,6 +246,7 @@ function applyLang(){
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   $('rules').innerHTML=RULES[lang].map(r=>'<li>'+esc(r)+'</li>').join('');
   validate();
+  if(typeof drawCal==='function'&&calY!=null)drawCal();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('hh_rent_lang',lang)}catch(e){}applyLang()});
 
@@ -246,7 +265,7 @@ let mode='hour', busy=[];
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('hourBox').hidden=mode!=='hour';$('monthBox').hidden=mode!=='month';validate();});
 
 function blocks(list,dateFilter){ // busy rows → {bed,s,e,src}
-  return list.filter(r=>r.d===dateFilter).map(r=>{const s=toMin(r.t_start);let e=toMin(r.t_end);if(s==null)return null;if(e==null)e=s+180;return{bed:String(r.bed||'1'),s,e,src:r.src};}).filter(Boolean);
+  return list.filter(r=>r.d===dateFilter&&r.kind!=='hair-hour').map(r=>{const s=toMin(r.t_start);let e=toMin(r.t_end);if(s==null)return null;if(e==null)e=s+180;return{bed:String(r.bed||'1'),s,e,src:r.src};}).filter(Boolean);
 }
 function drawTL(el,bl,sel){
   const rows=[['1',t('bed1')||'Bed 1'],['2',t('bed2')||'Bed 2']];
@@ -266,6 +285,8 @@ function hourCalc(){
   const k=bed==='room'?'room':bed==='hair'?'hair':'bed', price=Math.min(h*RATE[k],CAP[k]);
   let err='';
   if(!d)err='';else if(d<today())err=t('errPast');else if(isMon(d))err=t('errMon');else if(e>CLOSE)err=t('errClose');
+  else if(bed==='hair'&&calData.length&&dayInfo(d).freeChairs<1)err=t('errHairFull');
+  else if(bed!=='hair'&&calData.length&&dayInfo(d).roomLong)err=t('errRoomLong');
   else if(bed!=='hair'&&blocks(busy,d).some(x=>(bed==='room'||x.bed==='room'||x.bed===bed)&&x.s<e&&s<x.e))err=t('errBusy');
   return{d,bed,s,e,h,price,err};
 }
@@ -302,6 +323,52 @@ $('f').addEventListener('submit',async ev=>{
   $('f').hidden=true;$('doneBox').hidden=false;window.scrollTo(0,$('doneBox').offsetTop-20);
 });
 $('againBtn').onclick=()=>{$('f').reset();$('f').hidden=false;$('doneBox').hidden=true;fillHours();validate()};
+
+
+/* ───────── 예약 달력 (에어비앤비식) ───────── */
+const CHAIRS=8; let calY, calM, calData=[];
+const ymd=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function longCovers(r,d){ // 주·월 임대가 그 날짜를 덮는지
+  if(!r.s_date)return false; const s=new Date(r.s_date+'T12:00:00'), x=new Date(d+'T12:00:00');
+  const e=new Date(s); if(r.period==='week')e.setDate(e.getDate()+7); else e.setMonth(e.getMonth()+1);
+  return x>=s&&x<e;
+}
+function dayInfo(d){
+  const rows=calData;
+  const roomLong=rows.some(r=>r.kind==='tattoo-room-month'||r.kind==='tattoo-room-week'?longCovers(r,d):false);
+  let roomMin=0; rows.filter(r=>r.d===d&&(r.kind==='tattoo-room'||r.kind==='tattoo-bed'||r.src==='shop')).forEach(r=>{const s=toMin(r.t_start);let e=toMin(r.t_end);if(s==null)return;if(e==null)e=s+180;roomMin+=Math.max(0,e-s)});
+  const longChairs=rows.filter(r=>(r.kind==='hair-month'||r.kind==='hair-week')&&longCovers(r,d)).reduce((a,r)=>a+(+r.chairs||1),0);
+  const hourChairs=rows.filter(r=>r.d===d&&r.kind==='hair-hour').length;
+  const freeChairs=Math.max(0,CHAIRS-longChairs-hourChairs);
+  const span=CLOSE-OPEN, room=roomLong||roomMin>=span-60?'full':roomMin>0?'part':'ok';
+  return{room,roomLong,freeChairs,hair:freeChairs===0?'full':freeChairs<CHAIRS?'part':'ok'};
+}
+async function loadMonth(){
+  const from=ymd(calY,calM,1), last=new Date(calY,calM+1,0).getDate(), to=ymd(calY,calM,last);
+  const back=new Date(calY,calM-1,1); const from2=ymd(back.getFullYear(),back.getMonth(),1);
+  const {data,error}=await sb.rpc('rental_busy',{d_from:from2,d_to:to});
+  calData=error?[]:(data||[]); drawCal();
+}
+function drawCal(){
+  const names={th:['อา','จ','อ','พ','พฤ','ศ','ส'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ko:['일','월','화','수','목','금','토']}[lang];
+  const mName=new Date(calY,calM,1).toLocaleDateString(lang==='th'?'th-TH':lang==='ko'?'ko-KR':'en-US',{year:'numeric',month:'long'});
+  $('calTitle').textContent=mName;
+  const first=new Date(calY,calM,1).getDay(), last=new Date(calY,calM+1,0).getDate(), td=today(), sel=$('f_date').value;
+  let h=names.map(n=>`<div class="dow">${n}</div>`).join('')+'<div></div>'.repeat(first);
+  for(let d=1;d<=last;d++){const ds=ymd(calY,calM,d);
+    if(ds<td||isMon(ds)){h+=`<div class="day off"><b>${d}</b>${isMon(ds)?'—':''}</div>`;continue}
+    const i=dayInfo(ds);
+    h+=`<div class="day${ds===sel?' sel':''}" data-d="${ds}"><b>${d}</b><span class="r ${i.room}">🖋 ${i.room==='full'?(lang==='ko'?'마감':lang==='en'?'Full':'เต็ม'):i.room==='part'?(lang==='ko'?'일부':lang==='en'?'Some':'บางช่วง'):'OK'}</span><span class="h ${i.hair}">💇 ${i.freeChairs}/${CHAIRS}</span></div>`;}
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('.day[data-d]').forEach(el=>el.onclick=async()=>{
+    const d=el.dataset.d; if(mode!=='hour')document.querySelector('[data-tab="hour"]').click();
+    $('f_date').value=d; $('f_sdate').value=d; await loadBusy(d); validate(); drawCal();
+    $('f').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+}
+$('calPrev').onclick=()=>{const n=new Date(calY,calM-1,1),t0=new Date();if(n.getFullYear()*12+n.getMonth()<t0.getFullYear()*12+t0.getMonth())return;calY=n.getFullYear();calM=n.getMonth();loadMonth()};
+$('calNext').onclick=()=>{const n=new Date(calY,calM+1,1);calY=n.getFullYear();calM=n.getMonth();loadMonth()};
+(()=>{const n=new Date();calY=n.getFullYear();calM=n.getMonth();loadMonth()})();
 
 /* ───────── 직원·관리자 ───────── */
 let rentals=[], aFilter='pending', chan=null;
