@@ -90,7 +90,7 @@ textarea{min-height:70px}
       <div class="scroll"><table>
         <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="daily"></th><th data-t="weekly"></th><th data-t="monthly"></th></tr></thead>
         <tbody>
-          <tr><td data-t="pRoom"></td><td class="price"><s class="old">฿300</s> ฿199/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price"><s class="old">฿1,500</s> ฿1,000</td><td class="price"><s class="old">฿6,000</s> ฿4,000</td><td class="price"><s class="old">฿18,000</s> ฿12,000<br><span class="note" data-t="roomMonthNote"></span></td></tr>
+          <tr><td data-t="pRoom"></td><td class="price"><s class="old">฿300</s> ฿199/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price"><s class="old">฿1,500</s> ฿999</td><td class="price"><s class="old">฿6,000</s> ฿4,000</td><td class="price"><s class="old">฿18,000</s> ฿12,000<br><span class="note" data-t="roomMonthNote"></span></td></tr>
           <tr><td data-t="pHair1"></td><td class="price"><s class="old">฿100</s> ฿65/<span data-t="hr"></span><br><span class="note" data-t="capHair"></span></td><td class="price"><s class="old">฿540</s> ฿350</td><td class="price"><s class="old">฿3,200</s> ฿2,100</td><td class="price"><s class="old">฿12,000</s> ฿7,800</td></tr>
           <tr><td data-t="pHair2"></td><td>–</td><td>–</td><td>–</td><td class="price"><s class="old">฿85,000</s> ฿55,000</td></tr>
         </tbody>
@@ -202,7 +202,7 @@ const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
 const LOGIN_EMAIL='staff@hanahayan.app';
 const TERMS_V='v5-2026-12-17';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
-const RATE={bed:160,room:199,hair:65}, CAP={bed:750,room:1000,hair:350}; // 6개월 특별가 2026-12-17 ~ 2027-06-16
+const RATE={bed:160,room:199,hair:65}, CAP={bed:750,room:999,hair:350}; // 6개월 특별가 2026-12-17 ~ 2027-06-16
 const MONTH={'hair-month':{1:7800,2:15600,3:23400,4:31200,5:39000,6:46800,7:54600,8:55000},'tattoo-room-month':12000};
 const WEEK={'hair-month':n=>2100*n,'tattoo-room-month':()=>4000};
 function longPrice(k,n,per){return per==='week'?WEEK[k](+n):(k==='hair-month'?MONTH[k][n]:MONTH[k]);}
