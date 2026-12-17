@@ -311,7 +311,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const TX={
-noMachine:{th:'⚠️ ร้านไม่มีเครื่องดัดและเครื่องทำผม — กรุณานำอุปกรณ์มาเอง (เช่ารายเดือนฝากเก็บที่ร้านได้ฟรี)',en:'⚠️ No perm or styling machines at the shop — please bring your own (monthly renters can store them free)',ko:'⚠️ 펌 기계 등 머신은 없어요 — 직접 지참 (월 임대는 매장 무료 보관)'},
+noMachine:{th:'⚠️ ร้านไม่มีเครื่องดัดและเครื่องทำผม กรุณานำมาเอง · 📦 ฝากเก็บเครื่องดัดและเครื่องส่วนตัวไว้ที่ร้านได้ (เฉพาะสัญญารายเดือน)',en:'⚠️ No perm or styling machines at the shop — bring your own · 📦 You can keep your perm and other personal machines here (monthly contracts only)',ko:'⚠️ 매장에 펌 기계 등 머신은 없어요 — 직접 지참 · 📦 펌 등 개인 머신 보관 가능 (월 단위 계약 시에만)'},
 lockerL:{th:'🔐 ฝากของในล็อกเกอร์หลังเวลาจอง',en:'🔐 Locker storage after your booking',ko:'🔐 예약 후 사물함 보관 추가'},lk0:{th:'ไม่ต้องการ',en:'No thanks',ko:'필요 없음'},lk1:{th:'1 วัน +฿50',en:'1 day +฿50',ko:'1일 +฿50'},lk2:{th:'1 สัปดาห์ +฿100',en:'1 week +฿100',ko:'1주 +฿100'},lk3:{th:'1 เดือน +฿300',en:'1 month +฿300',ko:'1개월 +฿300'},lockerNote:{th:'ระหว่างเวลาที่จองใช้ล็อกเกอร์ฟรี',en:'Locker is free during your booked time',ko:'예약 시간 동안은 사물함 무료'},
 seatWin:{th:'ริมหน้าต่าง',en:'window',ko:'창가'},seatWindowBar:{th:'หน้าต่าง (ด้านถนน)',en:'Windows (street side)',ko:'창문 (도로 쪽)'},seatRowA:{th:'แถว A · ฝั่งเคาน์เตอร์',en:'Row A · counter side',ko:'A열 · 카운터 바 쪽'},seatRowB:{th:'แถว B',en:'Row B',ko:'B열'},
 seatL:{th:'เลือกตำแหน่งเก้าอี้ (1–8)',en:'Choose your chair (1–8)',ko:'의자 자리 선택 (1–8)'},seatLM:{th:'เลือกตำแหน่งเก้าอี้ให้ครบตามจำนวน',en:'Pick your chairs (same number as above)',ko:'의자 수만큼 자리를 골라주세요'},seatNote:{th:'สีเทา = ไม่ว่าง · สีแดง = ที่คุณเลือก',en:'Grey = taken · Red = your pick',ko:'회색 = 사용 중 · 빨강 = 선택한 자리'},seatTaken:{th:'ไม่ว่าง',en:'taken',ko:'사용 중'},seatFree:{th:'ว่าง',en:'free',ko:'가능'},errSeat:{th:'กรุณาเลือกเก้าอี้',en:'Please pick a chair',ko:'의자를 골라주세요'},errSeatN:{th:'กรุณาเลือกเก้าอี้ให้ครบตามจำนวน',en:'Please pick the same number of chairs',ko:'의자 수만큼 자리를 골라주세요'},
@@ -324,7 +324,7 @@ hl2:{th:'รายชม. · วัน · สัปดาห์ · เดือ�
 hl3:{th:'ใกล้ BTS อโศก · MRT สุขุมวิท',en:'Near BTS Asok · MRT Sukhumvit',ko:'BTS 아속 · MRT 수쿰윗'},
 spacesH:{th:'พื้นที่ & ราคา',en:'Spaces & prices',ko:'공간 & 가격'},
 roomDesc:{th:'ห้องส่วนตัว สะอาด มีเตียงและเก้าอี้สักไฟฟ้า',en:'Private, clean room with bed & electric tattoo chair',ko:'깨끗한 독방 · 베드와 문신용 전동의자 제공'},
-hairDesc:{th:'8 เก้าอี้ · อ่างสระผม 2 จุด (ใช้ร่วมกัน) · ตัด ทำสี ดัดได้ · ⚠️ ร้านไม่มีเครื่องดัด/เครื่องทำผม กรุณานำมาเอง',en:'8 chairs · 2 shared shampoo stations · cut, colour, perm · ⚠️ no perm/styling machines — bring your own',ko:'의자 8개 · 공용 샴푸대 2개 · 커트·염색·펌 가능 · ⚠️ 펌 기계 등 머신 없음 — 직접 지참'},
+hairDesc:{th:'8 เก้าอี้ · อ่างสระผม 2 จุด (ใช้ร่วมกัน) · ตัด ทำสี ดัดได้ · ⚠️ ร้านไม่มีเครื่องดัด/เครื่องทำผม กรุณานำมาเอง · ฝากเก็บเครื่องส่วนตัวได้ (เฉพาะสัญญารายเดือน)',en:'8 chairs · 2 shared shampoo stations · cut, colour, perm · ⚠️ no perm/styling machines — bring your own · personal machine storage (monthly contracts only)',ko:'의자 8개 · 공용 샴푸대 2개 · 커트·염색·펌 가능 · ⚠️ 펌 기계 등 머신 없음 — 직접 지참 · 펌 등 개인 머신 보관 가능 (월 단위 계약 시에만)'},
 bookThis:{th:'จองพื้นที่นี้',en:'Book this space',ko:'이 공간 예약하기'},
 galleryH:{th:'ภาพพื้นที่จริง',en:'Real photos',ko:'실제 공간'},
 inclH:{th:'รวมในราคา',en:'Included',ko:'포함 사항'},
