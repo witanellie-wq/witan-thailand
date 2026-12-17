@@ -120,8 +120,12 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
 .btn.line{background:#06C755;color:#fff}
 .ref{font-size:13px;color:var(--mute)}
 @media(min-width:700px){.hero{margin:0 0 0;border-radius:24px}.spaces{display:grid;grid-template-columns:1fr 1fr;gap:14px}.spaces .space{margin:0}.incl{grid-template-columns:repeat(3,1fr)}}
-.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px;max-width:420px}
-.seat{border:1.5px solid var(--line);background:#fff;border-radius:40px 40px 10px 10px;height:74px;font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 4px #faf6f0}
+.seats{display:grid;grid-template-columns:1fr 14px 1fr;grid-auto-rows:auto;gap:8px 6px;margin:6px 0 4px;max-width:360px}
+.seats .win{grid-column:1/-1;text-align:center;font-size:12px;font-weight:700;color:#3d6a8a;background:linear-gradient(90deg,#dbe9f3,#eef5fa,#dbe9f3);border:1px solid #c7dbe9;border-radius:8px;padding:5px}
+.seats .wall{grid-column:2;grid-row:2/6;background:repeating-linear-gradient(180deg,#e9e1d6 0 10px,#f3ede5 10px 20px);border-radius:4px}
+.seats .side{font-size:11px;color:var(--mute);text-align:center}
+.seat .wtag{font-size:10px;color:#3d6a8a;font-weight:700}.seat.on .wtag{color:#fff}
+.seat{border:1.5px solid var(--line);background:#fff;border-radius:40px 40px 10px 10px;height:68px;font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 4px #faf6f0}
 .seat small{font-size:11px;font-weight:500;color:var(--mute)}
 .seat.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}.seat.on small{color:#fff}
 .seat:disabled{background:#eee9e3;color:#b3aaa1;cursor:not-allowed;box-shadow:none}
@@ -209,6 +213,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
         <p class="note" data-t="hairNote"></p>
       </div>
 
+      <div class="grid" style="margin-top:10px"><div><label for="f_locker" data-t="lockerL"></label><select id="f_locker"><option value="0" data-t="lk0"></option><option value="50" data-t="lk1"></option><option value="100" data-t="lk2"></option><option value="300" data-t="lk3"></option></select><p class="note" data-t="lockerNote"></p></div></div>
       <div class="total"><span data-t="total"></span><b id="totalAmt">฿0</b></div>
 
       <div class="grid">
@@ -306,6 +311,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const TX={
+lockerL:{th:'🔐 ฝากของในล็อกเกอร์หลังเวลาจอง',en:'🔐 Locker storage after your booking',ko:'🔐 예약 후 사물함 보관 추가'},lk0:{th:'ไม่ต้องการ',en:'No thanks',ko:'필요 없음'},lk1:{th:'1 วัน +฿50',en:'1 day +฿50',ko:'1일 +฿50'},lk2:{th:'1 สัปดาห์ +฿100',en:'1 week +฿100',ko:'1주 +฿100'},lk3:{th:'1 เดือน +฿300',en:'1 month +฿300',ko:'1개월 +฿300'},lockerNote:{th:'ระหว่างเวลาที่จองใช้ล็อกเกอร์ฟรี',en:'Locker is free during your booked time',ko:'예약 시간 동안은 사물함 무료'},
+seatWin:{th:'ริมหน้าต่าง',en:'window',ko:'창가'},seatWindowBar:{th:'หน้าต่าง (ด้านถนน)',en:'Windows (street side)',ko:'창문 (도로 쪽)'},seatRowA:{th:'แถว A · ฝั่งเคาน์เตอร์',en:'Row A · counter side',ko:'A열 · 카운터 바 쪽'},seatRowB:{th:'แถว B',en:'Row B',ko:'B열'},
 seatL:{th:'เลือกตำแหน่งเก้าอี้ (1–8)',en:'Choose your chair (1–8)',ko:'의자 자리 선택 (1–8)'},seatLM:{th:'เลือกตำแหน่งเก้าอี้ให้ครบตามจำนวน',en:'Pick your chairs (same number as above)',ko:'의자 수만큼 자리를 골라주세요'},seatNote:{th:'สีเทา = ไม่ว่าง · สีแดง = ที่คุณเลือก',en:'Grey = taken · Red = your pick',ko:'회색 = 사용 중 · 빨강 = 선택한 자리'},seatTaken:{th:'ไม่ว่าง',en:'taken',ko:'사용 중'},seatFree:{th:'ว่าง',en:'free',ko:'가능'},errSeat:{th:'กรุณาเลือกเก้าอี้',en:'Please pick a chair',ko:'의자를 골라주세요'},errSeatN:{th:'กรุณาเลือกเก้าอี้ให้ครบตามจำนวน',en:'Please pick the same number of chairs',ko:'의자 수만큼 자리를 골라주세요'},
 heroTitle:{th:'เช่าห้องสัก & เก้าอี้ทำผม',en:'Tattoo room & hair chair rental',ko:'문신방 · 헤어 의자 렌탈'},
 after:{th:'กดส่งแล้วจะขึ้น QR PromptPay ให้ชำระได้ทันที · คิวจัดตามลำดับการชำระเงิน · ร้านยืนยันทาง LINE',en:'After sending, a PromptPay QR appears so you can pay right away · slots go in order of payment · we confirm on LINE',ko:'보내면 바로 PromptPay QR이 떠요 · 결제한 순서대로 우선 배정 · 매장 확인 후 LINE으로 확정'},
@@ -432,8 +439,12 @@ function takenHour(d,s,e){ const t=new Set();
 function takenLong(d){ const t=new Set(); if(!d)return t;
   calData.filter(r=>(r.kind==='hair-month'||r.kind==='hair-week')&&longCovers(r,d)).forEach(r=>seatList(r.bed).forEach(n=>t.add(n)));
   return t; }
-function drawSeats(el,taken,sel,onPick){ let h='';
-  for(let n=1;n<=CHAIRS;n++){const tk=taken.has(n),on=sel.includes(n);h+=`<button type="button" class="seat${on?' on':''}" data-n="${n}" ${tk?'disabled':''}>${n}<small>${tk?t('seatTaken'):on?'✓':t('seatFree')}</small></button>`;}
+const WINDOW_SEATS=[1,5]; // 창가 자리 (사진 기준: 가운데 벽 양쪽 4개씩, 창문 쪽 끝자리)
+function drawSeats(el,taken,sel,onPick){
+  const btn=n=>{const tk=taken.has(n),on=sel.includes(n),w=WINDOW_SEATS.includes(n);return `<button type="button" class="seat${on?' on':''}" data-n="${n}" ${tk?'disabled':''} style="grid-column:${n<=4?1:3};grid-row:${(n-1)%4+2}">${n}${w?`<span class="wtag">🪟 ${t('seatWin')}</span>`:''}<small>${tk?t('seatTaken'):on?'✓':t('seatFree')}</small></button>`;};
+  let h=`<div class="win">🪟 ${t('seatWindowBar')}</div><div class="wall" title="mirror wall"></div>`;
+  for(let n=1;n<=CHAIRS;n++)h+=btn(n);
+  h+=`<div class="side" style="grid-column:1;grid-row:6">${t('seatRowA')}</div><div class="side" style="grid-column:3;grid-row:6">${t('seatRowB')}</div>`;
   el.innerHTML=h; el.querySelectorAll('.seat').forEach(b=>b.onclick=()=>onPick(+b.dataset.n)); }
 function renderSeats(){
   const hairH=mode==='hour'&&$('f_space').value==='hair'; $('seatBoxH').hidden=!hairH;
@@ -461,12 +472,13 @@ function validate(){
   renderSeats();
   if(mode==='hour'){const c=hourCalc();total=c.price;$('hourWarn').textContent=c.err;ok=!c.err&&!!c.d;drawTL($('tl'),blocks(busy,c.d),c.d&&c.bed!=='hair'?{bed:c.bed,s:c.s,e:c.e}:null);}
   else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';fillChairs();total=longPrice(k,$('f_chairs').value,$('f_period').value);ok=!!$('f_sdate').value&&$('f_sdate').value>=today(); if(ok&&k==='hair-month'&&selMonth.length!==Math.min(+$('f_chairs').value,CHAIRS-takenLong($('f_sdate').value).size)){ok=false;} }
+  total+=(+$('f_locker').value||0);
   const wk=$('f_period').value==='week';$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):unit==='day'?' /'+t('perDay'):'');
   $('hourH').textContent=t(unit==='day'?'hDay':'hHour');$('monthH').textContent=t(unit==='week'?'hWeek':'hMonth');
   $('submitBtn').disabled=!ok||!$('f_agree').checked;
   return ok;
 }
-['f_space','f_hours','f_kind','f_chairs','f_period','f_sdate','f_agree'].forEach(id=>$(id).addEventListener('change',validate));
+['f_space','f_hours','f_kind','f_chairs','f_period','f_sdate','f_agree','f_locker'].forEach(id=>$(id).addEventListener('change',validate));
 $('f_start').addEventListener('change',()=>{fillHours();validate()});
 $('f_date').addEventListener('change',async()=>{await loadBusy($('f_date').value);validate()});
 $('f_date').min=today();$('f_sdate').min=today();
@@ -487,6 +499,7 @@ $('f').addEventListener('submit',async ev=>{
     const k=$('f_kind').value,per=$('f_period').value;rec={...base,kind:per==='week'?k.replace('-month','-week'):k,period:per,chairs:k==='hair-month'?+$('f_chairs').value:null,seats:k==='hair-month'?selMonth.slice().sort((a,b)=>a-b).join(','):null,startDate:$('f_sdate').value,price:longPrice(k,$('f_chairs').value,per)};
   }
   $('submitBtn').disabled=true;
+  const lk=+$('f_locker').value||0; if(lk){rec.locker={50:'day',100:'week',300:'month'}[lk];rec.locker_price=lk;rec.base_price=rec.price;rec.price=rec.price+lk;}
   const rid=Date.now()*1000+Math.floor(Math.random()*1000);
   const {error}=await sb.from('rentals').insert({id:rid,data:rec});
   if(error){$('formWarn').textContent=t('errSend');validate();return}
