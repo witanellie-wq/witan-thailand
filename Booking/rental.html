@@ -85,11 +85,11 @@ textarea{min-height:70px}
     <div class="card">
       <h2 data-t="priceH"></h2>
       <div class="scroll"><table>
-        <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="weekly"></th><th data-t="monthly"></th></tr></thead>
+        <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="daily"></th><th data-t="weekly"></th><th data-t="monthly"></th></tr></thead>
         <tbody>
-          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿7,500</td><td class="price">฿25,000</td></tr>
-          <tr><td data-t="pHair1"></td><td class="price">฿100/<span data-t="hr"></span><br><span class="note" data-t="capHair"></span></td><td class="price">฿3,200</td><td class="price">฿12,000</td></tr>
-          <tr><td data-t="pHair2"></td><td>–</td><td>–</td><td class="price">฿85,000</td></tr>
+          <tr><td data-t="pRoom"></td><td class="price">฿270/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price">฿1,400</td><td class="price">฿7,500</td><td class="price">฿25,000</td></tr>
+          <tr><td data-t="pHair1"></td><td class="price">฿100/<span data-t="hr"></span><br><span class="note" data-t="capHair"></span></td><td class="price">฿540</td><td class="price">฿3,200</td><td class="price">฿12,000</td></tr>
+          <tr><td data-t="pHair2"></td><td>–</td><td>–</td><td>–</td><td class="price">฿85,000</td></tr>
         </tbody>
       </table></div>
       <p class="note" data-t="incl"></p>
@@ -102,11 +102,11 @@ textarea{min-height:70px}
       <div class="cal-legend"><span><i class="ok"></i><span data-t="lgFree"></span></span><span><i class="part"></i><span data-t="lgPart"></span></span><span><i class="full"></i><span data-t="lgFull"></span></span><span>🖋 <span data-t="lgRoom"></span> · 💇 <span data-t="lgHair"></span></span></div>
     </div>
 
-    <div class="tabs"><button data-tab="hour" class="on" data-t="tabHour"></button><button data-tab="month" data-t="tabMonth"></button></div>
+    <div class="tabs"><button data-tab="hour" class="on" data-t="uHour"></button><button data-tab="day" data-t="uDay"></button><button data-tab="week" data-t="uWeek"></button><button data-tab="month" data-t="uMonth"></button></div>
 
     <form id="f" class="card" novalidate>
       <div id="hourBox">
-        <h2 data-t="tabHour"></h2>
+        <h2 id="hourH"></h2>
         <div class="grid">
           <div><label for="f_date" data-t="date"></label><input type="date" id="f_date"></div>
           <div><label for="f_space" data-t="space"></label><select id="f_space"><option value="room" data-t="pRoom"></option><option value="hair" data-t="pHair1"></option></select></div>
@@ -120,13 +120,13 @@ textarea{min-height:70px}
       </div>
 
       <div id="monthBox" hidden>
-        <h2 data-t="tabMonth"></h2>
+        <h2 id="monthH"></h2>
         <div class="grid">
           <div><label for="f_kind" data-t="space"></label><select id="f_kind">
             <option value="hair-month" data-t="pHair"></option>
             <option value="tattoo-room-month" data-t="pRoom"></option></select></div>
           <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-          <div><label for="f_period" data-t="period"></label><select id="f_period"><option value="month" data-t="monthly"></option><option value="week" data-t="weekly"></option></select></div>
+          <div id="periodBox" hidden><label for="f_period" data-t="period"></label><select id="f_period"><option value="month" data-t="monthly"></option><option value="week" data-t="weekly"></option></select></div>
           <div><label for="f_sdate" data-t="sdate"></label><input type="date" id="f_sdate"></div>
         </div>
         <p class="note" data-t="hairNote"></p>
@@ -209,13 +209,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 const TX={
  title:{th:'เช่าพื้นที่ ห้องสัก & เก้าอี้ทำผม',en:'Rent a tattoo room or hair chair',ko:'문신 독방 · 헤어 의자 자리 임대'},
- sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองรายชั่วโมงหรือรายเดือน',en:'For freelancers with their own clients · book by the hour or by the month',ko:'본인 손님이 있는 프리랜서용 · 시간제 또는 월 단위'},
- social:{th:'IG / Facebook ที่ใช้งานอยู่ (จำเป็น)',en:'Your active Instagram / Facebook (required)',ko:'운영 중인 인스타·페이스북 (필수)'},socialNote:{th:'ถ้าไม่มี ใส่ลิงก์พอร์ตผลงานสั้น ๆ แทนได้ · ร้านมีลูกค้าอยู่ด้วย จึงรับเฉพาะการจองที่ยืนยันตัวตนได้',en:'No account? Add a short portfolio link instead · We share the space with our clients, so we only accept verified bookings',ko:'없으면 간단한 포트폴리오 링크 · 매장에 손님이 있어서 확인된 예약만 받아요'},errSocial:{th:'กรุณาใส่ IG / Facebook หรือลิงก์พอร์ตผลงาน',en:'Please add your Instagram / Facebook or a portfolio link',ko:'인스타·페이스북 또는 포트폴리오 링크를 넣어주세요'},calHint:{th:'ดูวันว่างแล้วแตะวันที่ต้องการเพื่อจอง · ปิดวันจันทร์',en:'Check availability, then tap a day to book · Closed Mondays',ko:'빈 날짜를 보고 원하는 날을 눌러 예약 · 월요일 휴무'},lgFree:{th:'ว่าง',en:'Free',ko:'비어 있음'},lgPart:{th:'ว่างบางช่วง',en:'Partly booked',ko:'일부 예약'},lgFull:{th:'เต็ม',en:'Full',ko:'마감'},lgRoom:{th:'ห้องสัก',en:'Tattoo room',ko:'문신 독방'},lgHair:{th:'เก้าอี้ว่าง',en:'Hair chairs free',ko:'헤어 의자 남은 수'},errHairFull:{th:'วันนี้เก้าอี้ทำผมเต็มแล้ว',en:'No hair chairs left that day',ko:'그날 헤어 의자가 다 찼어요'},errRoomLong:{th:'ห้องสักถูกเช่ารายสัปดาห์/เดือนในวันนั้น',en:'The tattoo room is rented long-term that day',ko:'그날은 문신 독방이 주·월 단위로 임대 중이에요'},priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
+ sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองได้ทั้งรายชั่วโมง รายวัน รายสัปดาห์ รายเดือน',en:'For freelancers with their own clients · book by the hour, day, week or month',ko:'본인 손님이 있는 프리랜서용 · 시간·일·주·월 단위 예약'},
+ social:{th:'IG / Facebook ที่ใช้งานอยู่ (จำเป็น)',en:'Your active Instagram / Facebook (required)',ko:'운영 중인 인스타·페이스북 (필수)'},socialNote:{th:'ถ้าไม่มี ใส่ลิงก์พอร์ตผลงานสั้น ๆ แทนได้ · ร้านมีลูกค้าอยู่ด้วย จึงรับเฉพาะการจองที่ยืนยันตัวตนได้',en:'No account? Add a short portfolio link instead · We share the space with our clients, so we only accept verified bookings',ko:'없으면 간단한 포트폴리오 링크 · 매장에 손님이 있어서 확인된 예약만 받아요'},errSocial:{th:'กรุณาใส่ IG / Facebook หรือลิงก์พอร์ตผลงาน',en:'Please add your Instagram / Facebook or a portfolio link',ko:'인스타·페이스북 또는 포트폴리오 링크를 넣어주세요'},calHint:{th:'ดูวันว่างแล้วแตะวันที่ต้องการเพื่อจอง · ปิดวันจันทร์',en:'Check availability, then tap a day to book · Closed Mondays',ko:'빈 날짜를 보고 원하는 날을 눌러 예약 · 월요일 휴무'},lgFree:{th:'ว่าง',en:'Free',ko:'비어 있음'},lgPart:{th:'ว่างบางช่วง',en:'Partly booked',ko:'일부 예약'},lgFull:{th:'เต็ม',en:'Full',ko:'마감'},lgRoom:{th:'ห้องสัก',en:'Tattoo room',ko:'문신 독방'},lgHair:{th:'เก้าอี้ว่าง',en:'Hair chairs free',ko:'헤어 의자 남은 수'},errHairFull:{th:'วันนี้เก้าอี้ทำผมเต็มแล้ว',en:'No hair chairs left that day',ko:'그날 헤어 의자가 다 찼어요'},errRoomLong:{th:'ห้องสักถูกเช่ารายสัปดาห์/เดือนในวันนั้น',en:'The tattoo room is rented long-term that day',ko:'그날은 문신 독방이 주·월 단위로 임대 중이에요'},priceH:{th:'ราคา',en:'Prices',ko:'가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},daily:{th:'รายวัน',en:'Daily',ko:'일간'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
  pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักส่วนตัว (จัดได้ 1 หรือ 2 เตียง)',en:'Private tattoo room (1- or 2-bed setup)',ko:'문신 독방 (1배드 또는 2배드 세팅 가능)'},
  pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'โซนผมทั้งหมด 8 เก้าอี้',en:'Whole hair zone, 8 chairs',ko:'헤어존 전체 (의자 8개)'},
- hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capHair:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿540/วัน · รวม VAT',en:'min 2 hr · max ฿540/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿540 · 부가세 포함'},capRoom:{th:'ห้องสักส่วนตัว (จัดได้ 1 หรือ 2 เตียง)',en:'Private tattoo room (1- or 2-bed setup)',ko:'문신 독방 (1배드 또는 2배드 세팅 가능)'},
+ hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capHair:{th:'ขั้นต่ำ 2 ชม. · รวม VAT',en:'min 2 hr · VAT incl.',ko:'최소 2시간 · 부가세 포함'},capRoom:{th:'ขั้นต่ำ 2 ชม. · รวมค่าไฟและ VAT',en:'min 2 hr · electricity & VAT incl.',ko:'최소 2시간 · 전기·부가세 포함'},
  incl:{th:'มีเตียงและเก้าอี้สักไฟฟ้า · รวมห้องน้ำ น้ำ Wi-Fi และแอร์ · ล็อกเกอร์ฟรีตลอดเวลาที่จอง · ฝากของหลังหมดเวลาจอง ฿50/วัน · ฿100/สัปดาห์ · ฿300/เดือน · เปิด อังคาร–อาทิตย์ 10:30–19:30 (หยุดวันจันทร์)',en:'Beds & electric tattoo chair provided · Includes restroom, water, Wi-Fi, A/C · Locker free during your booking · storage after booking ฿50/day · ฿100/week · ฿300/month · Open Tue–Sun 10:30–19:30 (closed Mon)',ko:'베드·문신용 전동의자 있음 · 화장실·물·와이파이·에어컨 포함 · 사물함은 예약 시간 동안 무료 · 예약 끝난 뒤 보관 시 하루 ฿50 · 주 ฿100 · 월 ฿300 · 화~일 10:30–19:30 (월 휴무)'},
- tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายสัปดาห์ / รายเดือน',en:'Weekly / monthly rental',ko:'주간·월 임대 신청'},
+ uHour:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},uDay:{th:'รายวัน',en:'Daily',ko:'일간'},uWeek:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},uMonth:{th:'รายเดือน',en:'Monthly',ko:'월간'},hHour:{th:'จองรายชั่วโมง (ขั้นต่ำ 2 ชม.)',en:'Book by the hour (min 2 hr)',ko:'시간제 예약 (최소 2시간)'},hDay:{th:'จองรายวัน (ทั้งวัน 10:30–19:30)',en:'Book a full day (10:30–19:30)',ko:'일간 예약 (하루 10:30–19:30)'},hWeek:{th:'เช่ารายสัปดาห์ (7 วัน)',en:'Weekly rental (7 days)',ko:'주간 임대 (7일)'},hMonth:{th:'เช่ารายเดือน',en:'Monthly rental',ko:'월간 임대'},perDay:{th:'วัน',en:'day',ko:'일'},tabHour:{th:'จองห้องสักรายชั่วโมง',en:'Book tattoo room by the hour',ko:'문신 독방 시간제 예약'},tabMonth:{th:'สมัครเช่ารายสัปดาห์ / รายเดือน',en:'Weekly / monthly rental',ko:'주간·월 임대 신청'},
  date:{th:'วันที่',en:'Date',ko:'날짜'},start:{th:'เวลาเริ่ม',en:'Start',ko:'시작'},hours:{th:'จำนวนชั่วโมง',en:'Hours',ko:'시간'},
  bed1:{th:'เตียง 1',en:'Bed 1',ko:'베드 1'},bed2:{th:'เตียง 2',en:'Bed 2',ko:'베드 2'},
  legend:{th:'แถบสีเทา = ไม่ว่าง · สีเขียว = เวลาที่คุณเลือก',en:'Grey = taken · Green = your selection',ko:'회색 = 사용 중 · 초록 = 선택한 시간'},
@@ -262,8 +262,15 @@ for(let m=OPEN;m<=CLOSE-120;m+=30)$('f_start').insertAdjacentHTML('beforeend',`<
 function fillHours(){const s=toMin($('f_start').value),cur=$('f_hours').value;let h='';for(let x=2;s+x*60<=CLOSE;x++)h+=`<option value="${x}">${x}</option>`;$('f_hours').innerHTML=h;if([...$('f_hours').options].some(o=>o.value===cur))$('f_hours').value=cur;}
 fillHours();
 
-let mode='hour', busy=[];
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('hourBox').hidden=mode!=='hour';$('monthBox').hidden=mode!=='month';validate();});
+let mode='hour', unit='hour', busy=[];
+function setUnit(u){unit=u;mode=(u==='hour'||u==='day')?'hour':'month';
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===u));
+  $('hourBox').hidden=mode!=='hour';$('monthBox').hidden=mode!=='month';
+  if(mode==='month')$('f_period').value=u;
+  const day=u==='day';$('f_start').disabled=day;$('f_hours').disabled=day;
+  if(day){$('f_start').value=fmtMin(OPEN);fillHours();$('f_hours').value=String((CLOSE-OPEN)/60);}
+  validate();}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setUnit(b.dataset.tab));
 
 function blocks(list,dateFilter){ // busy rows → {bed,s,e,src}
   return list.filter(r=>r.d===dateFilter&&r.kind!=='hair-hour').map(r=>{const s=toMin(r.t_start);let e=toMin(r.t_end);if(s==null)return null;if(e==null)e=s+180;return{bed:String(r.bed||'1'),s,e,src:r.src};}).filter(Boolean);
@@ -282,7 +289,7 @@ async function loadBusy(d){
   busy=error?[]:(data||[]);
 }
 function hourCalc(){
-  const d=$('f_date').value, bed=$('f_space').value, s=toMin($('f_start').value), h=+$('f_hours').value||0, e=s+h*60;
+  const d=$('f_date').value, bed=$('f_space').value, day=unit==='day', s=day?OPEN:toMin($('f_start').value), h=day?(CLOSE-OPEN)/60:(+$('f_hours').value||0), e=s+h*60;
   const k=bed==='room'?'room':bed==='hair'?'hair':'bed', price=Math.min(h*RATE[k],CAP[k]);
   let err='';
   if(!d)err='';else if(d<today())err=t('errPast');else if(isMon(d))err=t('errMon');else if(e>CLOSE)err=t('errClose');
@@ -295,7 +302,8 @@ function validate(){
   let total=0, ok=true;
   if(mode==='hour'){const c=hourCalc();total=c.price;$('hourWarn').textContent=c.err;ok=!c.err&&!!c.d;drawTL($('tl'),blocks(busy,c.d),c.d&&c.bed!=='hair'?{bed:c.bed,s:c.s,e:c.e}:null);}
   else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';total=longPrice(k,$('f_chairs').value,$('f_period').value);ok=!!$('f_sdate').value&&$('f_sdate').value>=today();}
-  const wk=$('f_period').value==='week';$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):'');
+  const wk=$('f_period').value==='week';$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):unit==='day'?' /'+t('perDay'):'');
+  $('hourH').textContent=t(unit==='day'?'hDay':'hHour');$('monthH').textContent=t(unit==='week'?'hWeek':'hMonth');
   $('submitBtn').disabled=!ok||!$('f_agree').checked;
   return ok;
 }
@@ -315,7 +323,7 @@ $('f').addEventListener('submit',async ev=>{
   let rec;
   if(mode==='hour'){
     await loadBusy($('f_date').value);const c=hourCalc();if(c.err){$('formWarn').textContent=c.err;validate();return}
-    rec={...base,kind:c.bed==='room'?'tattoo-room':c.bed==='hair'?'hair-hour':'tattoo-bed',bed:c.bed,date:c.d,start:fmtMin(c.s),end:fmtMin(c.e),hours:c.h,price:c.price};
+    rec={...base,kind:c.bed==='room'?'tattoo-room':c.bed==='hair'?'hair-hour':'tattoo-bed',bed:c.bed,date:c.d,start:fmtMin(c.s),end:fmtMin(c.e),hours:c.h,unit:unit==='day'?'day':'hour',price:c.price};
   }else{
     const k=$('f_kind').value,per=$('f_period').value;rec={...base,kind:per==='week'?k.replace('-month','-week'):k,period:per,chairs:k==='hair-month'?+$('f_chairs').value:null,startDate:$('f_sdate').value,price:longPrice(k,$('f_chairs').value,per)};
   }
@@ -324,7 +332,7 @@ $('f').addEventListener('submit',async ev=>{
   if(error){$('formWarn').textContent=t('errSend');validate();return}
   $('f').hidden=true;$('doneBox').hidden=false;window.scrollTo(0,$('doneBox').offsetTop-20);
 });
-$('againBtn').onclick=()=>{$('f').reset();$('f').hidden=false;$('doneBox').hidden=true;fillHours();validate()};
+$('againBtn').onclick=()=>{$('f').reset();$('f').hidden=false;$('doneBox').hidden=true;fillHours();setUnit(unit)};
 
 
 /* ───────── 예약 달력 (에어비앤비식) ───────── */
@@ -363,7 +371,7 @@ function drawCal(){
     h+=`<div class="day${ds===sel?' sel':''}" data-d="${ds}"><b>${d}</b><span class="r ${i.room}">🖋 ${i.room==='full'?(lang==='ko'?'마감':lang==='en'?'Full':'เต็ม'):i.room==='part'?(lang==='ko'?'일부':lang==='en'?'Some':'บางช่วง'):'OK'}</span><span class="h ${i.hair}">💇 ${i.freeChairs}/${CHAIRS}</span></div>`;}
   $('cal').innerHTML=h;
   $('cal').querySelectorAll('.day[data-d]').forEach(el=>el.onclick=async()=>{
-    const d=el.dataset.d; if(mode!=='hour')document.querySelector('[data-tab="hour"]').click();
+    const d=el.dataset.d; if(mode!=='hour')setUnit('hour');
     $('f_date').value=d; $('f_sdate').value=d; await loadBusy(d); validate(); drawCal();
     $('f').scrollIntoView({behavior:'smooth',block:'start'});
   });
@@ -407,7 +415,7 @@ document.querySelectorAll('#aFilter button').forEach(b=>b.onclick=()=>{aFilter=b
 function renderAdmin(){
   const list=rentals.filter(r=>aFilter==='all'||r.data.status===aFilter);
   $('aList').innerHTML=list.length?list.map(r=>{const x=r.data;
-    const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${esc(x.hours)}시간) · ${x.kind==='hair-hour'?'헤어 의자':'베드 '+esc(x.bed)}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}`;
+    const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${x.unit==='day'?'하루 종일':esc(x.hours)+'시간'}) · ${x.kind==='hair-hour'?'헤어 의자':'베드 '+esc(x.bed)}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}`;
     return `<div class="adm-row"><div><span class="pill ${esc(x.status)}">${esc(ST[x.status]||x.status)}</span> <b>${esc(KIND[x.kind]||x.kind)}</b> · <span class="price">${money(x.price)}</span></div>
     <div>${when}</div><div>${esc(x.name)} · ${esc(x.phone)}${x.line?' · LINE '+esc(x.line):''}</div>${x.social?`<div>🔗 ${esc(x.social)}</div>`:''}
     ${x.note?`<div class="muted">${esc(x.note)}</div>`:''}
