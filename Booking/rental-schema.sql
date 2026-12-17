@@ -124,3 +124,12 @@ begin
   exception when duplicate_object then null;
   end;
 end $$;
+
+-- 3) 손님이 결제 QR 화면에서 "결제했어요"를 누르면 결제 알림만 표시 (상태는 그대로 pending, 직원이 슬립 확인 후 확정)
+create or replace function public.rental_pay_claim(p_id bigint, p_phone text)
+returns void language sql security definer set search_path = public as $$
+  update rentals set data = data || jsonb_build_object('pay','claimed','pay_at', now()::text)
+   where id = p_id and data->>'phone' = p_phone and data->>'status' = 'pending';
+$$;
+revoke all on function public.rental_pay_claim(bigint, text) from public;
+grant execute on function public.rental_pay_claim(bigint, text) to anon;
