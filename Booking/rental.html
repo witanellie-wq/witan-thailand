@@ -90,7 +90,7 @@ textarea{min-height:70px}
       <div class="scroll"><table>
         <thead><tr><th data-t="space"></th><th data-t="hourly"></th><th data-t="daily"></th><th data-t="weekly"></th><th data-t="monthly"></th></tr></thead>
         <tbody>
-          <tr><td data-t="pRoom"></td><td class="price"><s class="old">฿270</s> ฿90/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price"><s class="old">฿1,400</s> ฿450</td><td class="price"><s class="old">฿7,500</s> ฿2,400</td><td class="price"><s class="old">฿25,000</s> ฿8,000</td></tr>
+          <tr><td data-t="pRoom"></td><td class="price"><s class="old">฿300</s> ฿199/<span data-t="hr"></span><br><span class="note" data-t="capRoom"></span></td><td class="price"><s class="old">฿1,500</s> ฿1,000</td><td class="price"><s class="old">฿6,000</s> ฿4,000</td><td class="price"><s class="old">฿18,000</s> ฿12,000<br><span class="note" data-t="roomMonthNote"></span></td></tr>
           <tr><td data-t="pHair1"></td><td class="price"><s class="old">฿100</s> ฿65/<span data-t="hr"></span><br><span class="note" data-t="capHair"></span></td><td class="price"><s class="old">฿540</s> ฿350</td><td class="price"><s class="old">฿3,200</s> ฿2,100</td><td class="price"><s class="old">฿12,000</s> ฿7,800</td></tr>
           <tr><td data-t="pHair2"></td><td>–</td><td>–</td><td>–</td><td class="price"><s class="old">฿85,000</s> ฿55,000</td></tr>
         </tbody>
@@ -200,11 +200,11 @@ textarea{min-height:70px}
 const SUPABASE_URL='https://fxybjauokblmwhpupwzd.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
 const LOGIN_EMAIL='staff@hanahayan.app';
-const TERMS_V='v4-2026-12-17';
+const TERMS_V='v5-2026-12-17';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
-const RATE={bed:160,room:90,hair:65}, CAP={bed:750,room:450,hair:350}; // 6개월 특별가 2026-12-17 ~ 2027-06-16
-const MONTH={'hair-month':{1:7800,2:15600,3:23400,4:31200,5:39000,6:46800,7:54600,8:55000},'tattoo-room-month':8000};
-const WEEK={'hair-month':n=>2100*n,'tattoo-room-month':()=>2400};
+const RATE={bed:160,room:199,hair:65}, CAP={bed:750,room:1000,hair:350}; // 6개월 특별가 2026-12-17 ~ 2027-06-16
+const MONTH={'hair-month':{1:7800,2:15600,3:23400,4:31200,5:39000,6:46800,7:54600,8:55000},'tattoo-room-month':12000};
+const WEEK={'hair-month':n=>2100*n,'tattoo-room-month':()=>4000};
 function longPrice(k,n,per){return per==='week'?WEEK[k](+n):(k==='hair-month'?MONTH[k][n]:MONTH[k]);}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
@@ -214,7 +214,7 @@ const TX={
  title:{th:'เช่าพื้นที่ ห้องสัก & เก้าอี้ทำผม',en:'Rent a tattoo room or hair chair',ko:'문신 독방 · 헤어 의자 자리 임대'},
  sub:{th:'สำหรับช่างฟรีแลนซ์ที่มีลูกค้าของตัวเอง · จองได้ทั้งรายชั่วโมง รายวัน รายสัปดาห์ รายเดือน',en:'For freelancers with their own clients · book by the hour, day, week or month',ko:'본인 손님이 있는 프리랜서용 · 시간·일·주·월 단위 예약'},
  social:{th:'IG / Facebook ที่ใช้งานอยู่ (จำเป็น)',en:'Your active Instagram / Facebook (required)',ko:'운영 중인 인스타·페이스북 (필수)'},socialNote:{th:'ถ้าไม่มี ใส่ลิงก์พอร์ตผลงานสั้น ๆ แทนได้ · ร้านมีลูกค้าอยู่ด้วย จึงรับเฉพาะการจองที่ยืนยันตัวตนได้',en:'No account? Add a short portfolio link instead · We share the space with our clients, so we only accept verified bookings',ko:'없으면 간단한 포트폴리오 링크 · 매장에 손님이 있어서 확인된 예약만 받아요'},errSocial:{th:'กรุณาใส่ IG / Facebook หรือลิงก์พอร์ตผลงาน',en:'Please add your Instagram / Facebook or a portfolio link',ko:'인스타·페이스북 또는 포트폴리오 링크를 넣어주세요'},calHint:{th:'ดูวันว่างแล้วแตะวันที่ต้องการเพื่อจอง · ปิดวันจันทร์',en:'Check availability, then tap a day to book · Closed Mondays',ko:'빈 날짜를 보고 원하는 날을 눌러 예약 · 월요일 휴무'},lgFree:{th:'ว่าง',en:'Free',ko:'비어 있음'},lgPart:{th:'ว่างบางช่วง',en:'Partly booked',ko:'일부 예약'},lgFull:{th:'เต็ม',en:'Full',ko:'마감'},lgRoom:{th:'ห้องสัก',en:'Tattoo room',ko:'문신 독방'},lgHair:{th:'เก้าอี้ว่าง',en:'Hair chairs free',ko:'헤어 의자 남은 수'},errHairFull:{th:'วันนี้เก้าอี้ทำผมเต็มแล้ว',en:'No hair chairs left that day',ko:'그날 헤어 의자가 다 찼어요'},errRoomLong:{th:'ห้องสักถูกเช่ารายสัปดาห์/เดือนในวันนั้น',en:'The tattoo room is rented long-term that day',ko:'그날은 문신 독방이 주·월 단위로 임대 중이에요'},priceH:{th:'ราคา',en:'Prices',ko:'가격'},promo:{th:'🎉 โปรพิเศษ 6 เดือน — ทำสัญญาในช่วงโปร ใช้ราคานี้จนจบสัญญา',en:'🎉 6-month special — contracts signed now keep this price to the end',ko:'🎉 6개월 특별 할인 — 기간 내 계약하면 계약 끝까지 이 가격'},space:{th:'พื้นที่',en:'Space',ko:'공간'},hourly:{th:'รายชั่วโมง',en:'Hourly',ko:'시간제'},monthly:{th:'รายเดือน',en:'Monthly',ko:'월'},daily:{th:'รายวัน',en:'Daily',ko:'일간'},weekly:{th:'รายสัปดาห์',en:'Weekly',ko:'주간'},period:{th:'ระยะเวลา',en:'Period',ko:'기간'},
- pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักส่วนตัว',en:'Private tattoo room',ko:'문신 독방'},
+ pBed:{th:'เตียงสัก 1 เตียง (ห้องส่วนตัว)',en:'1 tattoo bed (private room)',ko:'문신 베드 1개 (독방)'},pRoom:{th:'ห้องสักส่วนตัว',en:'Private tattoo room',ko:'문신 독방'},roomMonthNote:{th:'รายเดือนต้องจองล่วงหน้าและรอร้านอนุมัติ (ถ้าช่วงนั้นมีคิวแล้วอาจรับได้เฉพาะช่วงที่ว่าง) · รายสัปดาห์สอบถามได้',en:'Monthly needs advance booking and shop approval (if the room already has bookings, only free slots may be available) · weekly on request',ko:'월 단위는 사전 예약·승인 필요 (그 기간에 예약이 있으면 빈 시간만 가능) · 주 단위는 문의'},
  pHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},pHair1:{th:'เก้าอี้ทำผม 1 ตัว',en:'1 hair chair',ko:'헤어 의자 1개'},pHair2:{th:'โซนผมทั้งหมด 8 เก้าอี้',en:'Whole hair zone, 8 chairs',ko:'헤어존 전체 (의자 8개)'},
  hr:{th:'ชม.',en:'hr',ko:'시간'},capBed:{th:'ขั้นต่ำ 2 ชม. · สูงสุด ฿750/วัน · รวม VAT',en:'min 2 hr · max ฿750/day · VAT incl.',ko:'최소 2시간 · 하루 최대 ฿750 · 부가세 포함'},capHair:{th:'ขั้นต่ำ 2 ชม. · รวม VAT',en:'min 2 hr · VAT incl.',ko:'최소 2시간 · 부가세 포함'},capRoom:{th:'ขั้นต่ำ 2 ชม. · รวมค่าไฟและ VAT',en:'min 2 hr · electricity & VAT incl.',ko:'최소 2시간 · 전기·부가세 포함'},
  incl:{th:'มีเตียงและเก้าอี้สักไฟฟ้า · รวมห้องน้ำ น้ำ Wi-Fi และแอร์ · ล็อกเกอร์ฟรีตลอดเวลาที่จอง · ฝากของหลังหมดเวลาจอง ฿50/วัน · ฿100/สัปดาห์ · ฿300/เดือน · เปิด อังคาร–อาทิตย์ 10:30–19:30 (หยุดวันจันทร์)',en:'Beds & electric tattoo chair provided · Includes restroom, water, Wi-Fi, A/C · Locker free during your booking · storage after booking ฿50/day · ฿100/week · ฿300/month · Open Tue–Sun 10:30–19:30 (closed Mon)',ko:'베드·문신용 전동의자 있음 · 화장실·물·와이파이·에어컨 포함 · 사물함은 예약 시간 동안 무료 · 예약 끝난 뒤 보관 시 하루 ฿50 · 주 ฿100 · 월 ฿300 · 화~일 10:30–19:30 (월 휴무)'},
