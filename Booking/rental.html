@@ -120,6 +120,11 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
 .btn.line{background:#06C755;color:#fff}
 .ref{font-size:13px;color:var(--mute)}
 @media(min-width:700px){.hero{margin:0 0 0;border-radius:24px}.spaces{display:grid;grid-template-columns:1fr 1fr;gap:14px}.spaces .space{margin:0}.incl{grid-template-columns:repeat(3,1fr)}}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px;max-width:420px}
+.seat{border:1.5px solid var(--line);background:#fff;border-radius:40px 40px 10px 10px;height:74px;font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 4px #faf6f0}
+.seat small{font-size:11px;font-weight:500;color:var(--mute)}
+.seat.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}.seat.on small{color:#fff}
+.seat:disabled{background:#eee9e3;color:#b3aaa1;cursor:not-allowed;box-shadow:none}
 [hidden]{display:none!important}
 @media(max-width:520px){.total b{font-size:22px}th,td{padding:6px 4px;font-size:14px}}
 </style>
@@ -182,6 +187,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
           <div><label for="f_space" data-t="space"></label><select id="f_space"><option value="room" data-t="pRoom"></option><option value="hair" data-t="pHair1"></option></select></div>
           <div><label for="f_start" data-t="start"></label><select id="f_start"></select></div>
           <div><label for="f_hours" data-t="hours"></label><select id="f_hours"></select></div>
+          <div id="seatBoxH" class="seatbox" style="grid-column:1/-1" hidden><label data-t="seatL"></label><div class="seats" id="seatsH"></div><p class="note" data-t="seatNote"></p></div>
         </div>
         <div class="timeline" id="tl"></div>
         <div class="tl-axis"><span>10:30</span><span>13:00</span><span>15:00</span><span>17:00</span><span>19:30</span></div>
@@ -196,6 +202,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
             <option value="hair-month" data-t="pHair"></option>
             <option value="tattoo-room-month" data-t="pRoom"></option></select></div>
           <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><p class="note" data-t="m4"></p></div>
+          <div id="seatBoxM" class="seatbox" style="grid-column:1/-1" hidden><label data-t="seatLM"></label><div class="seats" id="seatsM"></div><p class="note" data-t="seatNote"></p></div>
           <div id="periodBox" hidden><label for="f_period" data-t="period"></label><select id="f_period"><option value="month" data-t="monthly"></option><option value="week" data-t="weekly"></option></select></div>
           <div><label for="f_sdate" data-t="sdate"></label><input type="date" id="f_sdate"></div>
         </div>
@@ -287,7 +294,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
 const SUPABASE_URL='https://fxybjauokblmwhpupwzd.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
 const LOGIN_EMAIL='staff@hanahayan.app';
-const TERMS_V='v9-2026-12-17';
+const TERMS_V='v10-2026-12-17';
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
 const RATE={bed:160,room:199,hair:65}, CAP={bed:750,room:999,hair:350}; // 6개월 특별가 2026-12-17 ~ 2027-06-16
 const MONTH={'hair-month':{2:15990,3:22990,8:55000},'tattoo-room-month':11990}; // 헤어 월: 2개부터, 4~7개는 문의
@@ -299,6 +306,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const TX={
+seatL:{th:'เลือกตำแหน่งเก้าอี้ (1–8)',en:'Choose your chair (1–8)',ko:'의자 자리 선택 (1–8)'},seatLM:{th:'เลือกตำแหน่งเก้าอี้ให้ครบตามจำนวน',en:'Pick your chairs (same number as above)',ko:'의자 수만큼 자리를 골라주세요'},seatNote:{th:'สีเทา = ไม่ว่าง · สีแดง = ที่คุณเลือก',en:'Grey = taken · Red = your pick',ko:'회색 = 사용 중 · 빨강 = 선택한 자리'},seatTaken:{th:'ไม่ว่าง',en:'taken',ko:'사용 중'},seatFree:{th:'ว่าง',en:'free',ko:'가능'},errSeat:{th:'กรุณาเลือกเก้าอี้',en:'Please pick a chair',ko:'의자를 골라주세요'},errSeatN:{th:'กรุณาเลือกเก้าอี้ให้ครบตามจำนวน',en:'Please pick the same number of chairs',ko:'의자 수만큼 자리를 골라주세요'},
 heroTitle:{th:'เช่าห้องสัก & เก้าอี้ทำผม',en:'Tattoo room & hair chair rental',ko:'문신방 · 헤어 의자 렌탈'},
 after:{th:'กดส่งแล้วจะขึ้น QR PromptPay ให้ชำระได้ทันที · คิวจัดตามลำดับการชำระเงิน · ร้านยืนยันทาง LINE',en:'After sending, a PromptPay QR appears so you can pay right away · slots go in order of payment · we confirm on LINE',ko:'보내면 바로 PromptPay QR이 떠요 · 결제한 순서대로 우선 배정 · 매장 확인 후 LINE으로 확정'},
 promoChip:{th:'โปรพิเศษ 6 เดือน',en:'6-month special',ko:'6개월 특별 할인'},
@@ -415,20 +423,44 @@ async function loadBusy(d){
   const {data,error}=await sb.rpc('rental_busy',{d_from:d,d_to:d});
   busy=error?[]:(data||[]);
 }
-function hourCalc(){
+let selHour=null, selMonth=[];
+const seatList=v=>String(v||'').split(',').map(x=>+String(x).replace(/\D/g,'')).filter(n=>n>=1&&n<=CHAIRS);
+function takenHour(d,s,e){ const t=new Set();
+  calData.filter(r=>(r.kind==='hair-month'||r.kind==='hair-week')&&longCovers(r,d)).forEach(r=>seatList(r.bed).forEach(n=>t.add(n)));
+  busy.filter(r=>r.d===d&&r.kind==='hair-hour'&&/^h\d/.test(r.bed||'')).forEach(r=>{const a=toMin(r.t_start),b=toMin(r.t_end)??a+120;if(a<e&&s<b)seatList(r.bed).forEach(n=>t.add(n));});
+  return t; }
+function takenLong(d){ const t=new Set(); if(!d)return t;
+  calData.filter(r=>(r.kind==='hair-month'||r.kind==='hair-week')&&longCovers(r,d)).forEach(r=>seatList(r.bed).forEach(n=>t.add(n)));
+  return t; }
+function drawSeats(el,taken,sel,onPick){ let h='';
+  for(let n=1;n<=CHAIRS;n++){const tk=taken.has(n),on=sel.includes(n);h+=`<button type="button" class="seat${on?' on':''}" data-n="${n}" ${tk?'disabled':''}>${n}<small>${tk?t('seatTaken'):on?'✓':t('seatFree')}</small></button>`;}
+  el.innerHTML=h; el.querySelectorAll('.seat').forEach(b=>b.onclick=()=>onPick(+b.dataset.n)); }
+function renderSeats(){
+  const hairH=mode==='hour'&&$('f_space').value==='hair'; $('seatBoxH').hidden=!hairH;
+  if(hairH){const c=hourCalc(true);const tk=c.d?takenHour(c.d,c.s,c.e):new Set(); if(selHour&&tk.has(selHour))selHour=null;
+    drawSeats($('seatsH'),tk,selHour?[selHour]:[],n=>{selHour=n;validate();});}
+  const hairM=mode==='month'&&$('f_kind').value==='hair-month'; $('seatBoxM').hidden=!hairM;
+  if(hairM){const need=+$('f_chairs').value||1, tk=takenLong($('f_sdate').value); selMonth=selMonth.filter(n=>!tk.has(n));
+    if(need>=CHAIRS){selMonth=[...Array(CHAIRS)].map((_,i)=>i+1).filter(n=>!tk.has(n));}
+    while(selMonth.length>need)selMonth.shift();
+    drawSeats($('seatsM'),tk,selMonth,n=>{ if(need>=CHAIRS)return; const i=selMonth.indexOf(n); if(i>=0)selMonth.splice(i,1); else {selMonth.push(n); while(selMonth.length>need)selMonth.shift();} validate();});}
+}
+function hourCalc(noSeat){
   const d=$('f_date').value, bed=$('f_space').value, day=unit==='day', s=day?OPEN:toMin($('f_start').value), h=day?(CLOSE-OPEN)/60:(+$('f_hours').value||0), e=s+h*60;
   const k=bed==='room'?'room':bed==='hair'?'hair':'bed', price=Math.min(h*RATE[k],CAP[k]);
   let err='';
   if(!d)err='';else if(d<today())err=t('errPast');else if(isMon(d))err=t('errMon');else if(e>CLOSE)err=t('errClose');
   else if(bed==='hair'&&calData.length&&dayInfo(d).freeChairs<1)err=t('errHairFull');
+  else if(bed==='hair'&&!noSeat&&!selHour)err=t('errSeat');
   else if(bed!=='hair'&&calData.length&&dayInfo(d).roomLong)err=t('errRoomLong');
   else if(bed!=='hair'&&blocks(busy,d).some(x=>(bed==='room'||x.bed==='room'||x.bed===bed)&&x.s<e&&s<x.e))err=t('errBusy');
   return{d,bed,s,e,h,price,err};
 }
 function validate(){
   let total=0, ok=true;
+  renderSeats();
   if(mode==='hour'){const c=hourCalc();total=c.price;$('hourWarn').textContent=c.err;ok=!c.err&&!!c.d;drawTL($('tl'),blocks(busy,c.d),c.d&&c.bed!=='hair'?{bed:c.bed,s:c.s,e:c.e}:null);}
-  else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';fillChairs();total=longPrice(k,$('f_chairs').value,$('f_period').value);ok=!!$('f_sdate').value&&$('f_sdate').value>=today();}
+  else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';fillChairs();total=longPrice(k,$('f_chairs').value,$('f_period').value);ok=!!$('f_sdate').value&&$('f_sdate').value>=today(); if(ok&&k==='hair-month'&&selMonth.length!==Math.min(+$('f_chairs').value,CHAIRS-takenLong($('f_sdate').value).size)){ok=false;} }
   const wk=$('f_period').value==='week';$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):unit==='day'?' /'+t('perDay'):'');
   $('hourH').textContent=t(unit==='day'?'hDay':'hHour');$('monthH').textContent=t(unit==='week'?'hWeek':'hMonth');
   $('submitBtn').disabled=!ok||!$('f_agree').checked;
@@ -450,9 +482,9 @@ $('f').addEventListener('submit',async ev=>{
   let rec;
   if(mode==='hour'){
     await loadBusy($('f_date').value);const c=hourCalc();if(c.err){$('formWarn').textContent=c.err;validate();return}
-    rec={...base,kind:c.bed==='room'?'tattoo-room':c.bed==='hair'?'hair-hour':'tattoo-bed',bed:c.bed,date:c.d,start:fmtMin(c.s),end:fmtMin(c.e),hours:c.h,unit:unit==='day'?'day':'hour',price:c.price};
+    rec={...base,kind:c.bed==='room'?'tattoo-room':c.bed==='hair'?'hair-hour':'tattoo-bed',bed:c.bed==='hair'?'h'+selHour:c.bed,chair:c.bed==='hair'?selHour:null,date:c.d,start:fmtMin(c.s),end:fmtMin(c.e),hours:c.h,unit:unit==='day'?'day':'hour',price:c.price};
   }else{
-    const k=$('f_kind').value,per=$('f_period').value;rec={...base,kind:per==='week'?k.replace('-month','-week'):k,period:per,chairs:k==='hair-month'?+$('f_chairs').value:null,startDate:$('f_sdate').value,price:longPrice(k,$('f_chairs').value,per)};
+    const k=$('f_kind').value,per=$('f_period').value;rec={...base,kind:per==='week'?k.replace('-month','-week'):k,period:per,chairs:k==='hair-month'?+$('f_chairs').value:null,seats:k==='hair-month'?selMonth.slice().sort((a,b)=>a-b).join(','):null,startDate:$('f_sdate').value,price:longPrice(k,$('f_chairs').value,per)};
   }
   $('submitBtn').disabled=true;
   const rid=Date.now()*1000+Math.floor(Math.random()*1000);
@@ -562,7 +594,7 @@ document.querySelectorAll('#aFilter button').forEach(b=>b.onclick=()=>{aFilter=b
 function renderAdmin(){
   const list=rentals.filter(r=>aFilter==='all'||r.data.status===aFilter);
   $('aList').innerHTML=list.length?list.map(r=>{const x=r.data;
-    const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${x.unit==='day'?'하루 종일':esc(x.hours)+'시간'}) · ${x.kind==='hair-hour'?'헤어 의자':'베드 '+esc(x.bed)}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}`;
+    const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${x.unit==='day'?'하루 종일':esc(x.hours)+'시간'}) · ${x.kind==='hair-hour'?'헤어 의자 '+esc(x.chair||String(x.bed||'').replace('h','')):'문신방'}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}${x.seats?' (자리 '+esc(x.seats)+')':''}`;
     return `<div class="adm-row"><div><span class="pill ${esc(x.status)}">${esc(ST[x.status]||x.status)}</span>${x.pay==='claimed'?' <span class="pill paid">💸 손님이 결제했다고 함 · 슬립 확인</span>':''} <b>${esc(KIND[x.kind]||x.kind)}</b> · <span class="price">${money(x.price)}</span></div>
     <div>${when}</div><div>${esc(x.name)} · ${esc(x.phone)}${x.line?' · LINE '+esc(x.line):''}</div>${x.social?`<div>🔗 ${esc(x.social)}</div>`:''}
     ${x.note?`<div class="muted">${esc(x.note)}</div>`:''}

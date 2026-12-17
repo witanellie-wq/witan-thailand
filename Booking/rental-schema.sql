@@ -170,3 +170,29 @@ end $$;
 drop trigger if exists trg_rental_notify on public.rentals;
 create trigger trg_rental_notify after insert or update on public.rentals
   for each row execute function public.rental_notify();
+
+-- 5) 헤어 의자 자리(1~8) — 월·주 임대의 선택 자리를 bed 칸으로 돌려줌, 알림에 자리 표시 (12/17)
+create or replace function public.rental_busy(d_from date, d_to date)
+returns table(d text, t_start text, t_end text, bed text, src text, kind text, chairs int, s_date text, period text)
+language sql security definer set search_path = public as $$
+  select data->>'date', data->>'start', data->>'end', coalesce(data->>'bed','room'), 'rental',
+         data->>'kind', null::int, null, null
+    from rentals
+   where coalesce(data->>'status','') not in ('cancelled','checkout')
+     and data->>'kind' in ('tattoo-bed','tattoo-room','hair-hour')
+     and (data->>'date') between d_from::text and d_to::text
+  union all
+  select null, null, null, data->>'seats', 'rental', data->>'kind', coalesce((data->>'chairs')::int,1),
+         data->>'startDate', coalesce(data->>'period','month')
+    from rentals
+   where coalesce(data->>'status','') not in ('cancelled','checkout')
+     and data->>'kind' in ('hair-month','hair-week','tattoo-room-month','tattoo-room-week')
+     and (data->>'startDate') <= d_to::text
+     and (data->>'startDate') >= (d_from - interval '1 month')::date::text
+  union all
+  select data->>'date', data->>'time', null, 'room', 'shop', 'shop-tattoo', null, null, null
+    from bookings
+   where jsonb_typeof(data->'tat') = 'object'
+     and coalesce(data->>'status','') not in ('캔슬','연기대기')
+     and (data->>'date') between d_from::text and d_to::text;
+$$;
