@@ -205,7 +205,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
           <div><label for="f_kind" data-t="space"></label><select id="f_kind">
             <option value="hair-month" data-t="pHair"></option>
             <option value="tattoo-room-month" data-t="pRoom"></option></select></div>
-          <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><p class="note" data-t="m4"></p></div>
+          <div id="chairsBox"><label for="f_chairs" data-t="chairs"></label><select id="f_chairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><p class="note" data-t="m4"></p></div><div id="lkBoxL"><label for="f_lockersL" data-t="lkCount"></label><select id="f_lockersL"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><p class="note" id="breakdown"></p>
           <div id="seatBoxM" class="seatbox" style="grid-column:1/-1" hidden><label data-t="seatLM"></label><div class="seats" id="seatsM"></div><p class="note" data-t="seatNote"></p><p class="warn" style="color:var(--accent)" data-t="noMachine"></p></div>
           <div id="periodBox" hidden><label for="f_period" data-t="period"></label><select id="f_period"><option value="month" data-t="monthly"></option><option value="week" data-t="weekly"></option></select></div>
           <div><label for="f_sdate" data-t="sdate"></label><input type="date" id="f_sdate"></div>
@@ -299,7 +299,9 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
 const SUPABASE_URL='https://fxybjauokblmwhpupwzd.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_53Wb77EKeX5pJMMPLKiiIg_QuRT_8HX';
 const LOGIN_EMAIL='staff@hanahayan.app';
-const TERMS_V='v12-2026-12-18';const WK_DEP=300;
+const TERMS_V='v12-2026-12-18';
+const LK={weekDep:300,monthDep:1000,monthFee:300};
+function extras(k,per,chairs,n){const r={fee:0,keyDep:0,spaceDep:0};if(per==='week'){r.keyDep=LK.weekDep*n;}else{r.fee=Math.max(0,n-1)*LK.monthFee;r.keyDep=LK.monthDep*n;r.spaceDep=k==='tattoo-room-month'?5000:(+chairs===8?15000:2000*(+chairs||0));}return r;}
 const OPEN=630, CLOSE=1170; // 10:30 ~ 19:30 (분)
 const RATE={bed:160,room:199,hair:65}, CAP={bed:750,room:999,hair:350}; // 6개월 특별가 2026-12-17 ~ 2027-06-16
 const MONTH={'hair-month':{2:15990,3:22990,4:29990,8:55000},'tattoo-room-month':11990}; // 헤어 월: 2·3·4개·전체
@@ -312,7 +314,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 const TX={
 noMachine:{th:'⚠️ ร้านไม่มีเครื่องดัดและเครื่องทำผม กรุณานำมาเอง · 📦 ฝากเก็บเครื่องดัดและเครื่องส่วนตัวไว้ที่ร้านได้ (เฉพาะสัญญารายเดือน)',en:'⚠️ No perm or styling machines at the shop — bring your own · 📦 You can keep your perm and other personal machines here (monthly contracts only)',ko:'⚠️ 매장에 펌 기계 등 머신은 없어요 — 직접 지참 · 📦 펌 등 개인 머신 보관 가능 (월 단위 계약 시에만)'},
-depWk:{th:'รวมมัดจำกุญแจล็อกเกอร์ ฿300 (คืนเมื่อคืนกุญแจ)',en:'incl. ฿300 locker key deposit (refunded on key return)',ko:'사물함 열쇠 보증금 ฿300 포함 (반납 시 환불)'},lockerL:{th:'🔐 ฝากของในล็อกเกอร์หลังเวลาจอง',en:'🔐 Locker storage after your booking',ko:'🔐 예약 후 사물함 보관 추가'},lk0:{th:'ไม่ต้องการ',en:'No thanks',ko:'필요 없음'},lk1:{th:'1 วัน +฿50',en:'1 day +฿50',ko:'1일 +฿50'},lk2:{th:'1 สัปดาห์ +฿100',en:'1 week +฿100',ko:'1주 +฿100'},lk3:{th:'1 เดือน +฿300',en:'1 month +฿300',ko:'1개월 +฿300'},lockerNote:{th:'รายชั่วโมง/วัน ใช้ล็อกเกอร์ฟรี กุญแจฝากเคาน์เตอร์ · รายสัปดาห์ ฟรี มัดจำกุญแจ ฿300 · เช่ารายเดือน ใช้ล็อกเกอร์ฟรี 1 ตู้ · ตู้ที่ 2 ขึ้นไป ตู้ละ ฿300/เดือน · มัดจำกุญแจตู้ละ ฿1,000 (คืนเมื่อเคลียร์ของและคืนกุญแจ)',en:'Hourly/daily: free locker, key kept at the counter · Weekly: free, ฿300 key deposit · Monthly rental: 1 locker free · from the 2nd locker ฿300/month each · ฿1,000 refundable key deposit per locker (returned when emptied and key returned)',ko:'시간·일 단위는 사물함 무료(열쇠 카운터 보관) · 주 단위는 무료, 열쇠 보증금 ฿300 · 월 단위 렌탈은 사물함 1개 무료 · 2개째부터 1개당 월 ฿300 · 열쇠 보증금 1개당 ฿1,000 (짐 비우고 열쇠 반납 시 환불)'},
+lkCount:{th:'จำนวนล็อกเกอร์',en:'Lockers',ko:'사물함 개수'},bdRent:{th:'ค่าเช่า',en:'Rent',ko:'렌탈'},bdLkFee:{th:'ล็อกเกอร์เพิ่ม',en:'extra lockers',ko:'사물함 추가'},bdSpace:{th:'มัดจำพื้นที่',en:'space deposit',ko:'공간 보증금'},bdKey:{th:'มัดจำกุญแจ',en:'key deposit',ko:'열쇠 보증금'},bdRefund:{th:'มัดจำคืนเมื่อออกและคืนกุญแจ',en:'deposits refunded at move-out',ko:'보증금은 퇴실·열쇠 반납 시 환불'},depWk:{th:'รวมมัดจำกุญแจล็อกเกอร์ ฿300 (คืนเมื่อคืนกุญแจ)',en:'incl. ฿300 locker key deposit (refunded on key return)',ko:'사물함 열쇠 보증금 ฿300 포함 (반납 시 환불)'},lockerL:{th:'🔐 ฝากของในล็อกเกอร์หลังเวลาจอง',en:'🔐 Locker storage after your booking',ko:'🔐 예약 후 사물함 보관 추가'},lk0:{th:'ไม่ต้องการ',en:'No thanks',ko:'필요 없음'},lk1:{th:'1 วัน +฿50',en:'1 day +฿50',ko:'1일 +฿50'},lk2:{th:'1 สัปดาห์ +฿100',en:'1 week +฿100',ko:'1주 +฿100'},lk3:{th:'1 เดือน +฿300',en:'1 month +฿300',ko:'1개월 +฿300'},lockerNote:{th:'รายชั่วโมง/วัน ใช้ล็อกเกอร์ฟรี กุญแจฝากเคาน์เตอร์ · รายสัปดาห์ ฟรี มัดจำกุญแจ ฿300 · เช่ารายเดือน ใช้ล็อกเกอร์ฟรี 1 ตู้ · ตู้ที่ 2 ขึ้นไป ตู้ละ ฿300/เดือน · มัดจำกุญแจตู้ละ ฿1,000 (คืนเมื่อเคลียร์ของและคืนกุญแจ)',en:'Hourly/daily: free locker, key kept at the counter · Weekly: free, ฿300 key deposit · Monthly rental: 1 locker free · from the 2nd locker ฿300/month each · ฿1,000 refundable key deposit per locker (returned when emptied and key returned)',ko:'시간·일 단위는 사물함 무료(열쇠 카운터 보관) · 주 단위는 무료, 열쇠 보증금 ฿300 · 월 단위 렌탈은 사물함 1개 무료 · 2개째부터 1개당 월 ฿300 · 열쇠 보증금 1개당 ฿1,000 (짐 비우고 열쇠 반납 시 환불)'},
 seatWin:{th:'ริมหน้าต่าง',en:'window',ko:'창가'},seatWindowBar:{th:'หน้าต่าง (ด้านถนน)',en:'Windows (street side)',ko:'창문 (도로 쪽)'},seatRowA:{th:'แถว A · ฝั่งเคาน์เตอร์',en:'Row A · counter side',ko:'A열 · 카운터 바 쪽'},seatRowB:{th:'แถว B',en:'Row B',ko:'B열'},
 seatL:{th:'เลือกตำแหน่งเก้าอี้ (1–8)',en:'Choose your chair (1–8)',ko:'의자 자리 선택 (1–8)'},seatLM:{th:'เลือกตำแหน่งเก้าอี้ให้ครบตามจำนวน',en:'Pick your chairs (same number as above)',ko:'의자 수만큼 자리를 골라주세요'},seatNote:{th:'สีเทา = ไม่ว่าง · สีแดง = ที่คุณเลือก',en:'Grey = taken · Red = your pick',ko:'회색 = 사용 중 · 빨강 = 선택한 자리'},seatTaken:{th:'ไม่ว่าง',en:'taken',ko:'사용 중'},seatFree:{th:'ว่าง',en:'free',ko:'가능'},errSeat:{th:'กรุณาเลือกเก้าอี้',en:'Please pick a chair',ko:'의자를 골라주세요'},errSeatN:{th:'กรุณาเลือกเก้าอี้ให้ครบตามจำนวน',en:'Please pick the same number of chairs',ko:'의자 수만큼 자리를 골라주세요'},
 heroTitle:{th:'เช่าห้องสัก & เก้าอี้ทำผม',en:'Tattoo room & hair chair rental',ko:'문신방 · 헤어 의자 렌탈'},
@@ -474,12 +476,12 @@ function validate(){
   if(mode==='hour'){const c=hourCalc();total=c.price;$('hourWarn').textContent=c.err;ok=!c.err&&!!c.d;drawTL($('tl'),blocks(busy,c.d),c.d&&c.bed!=='hair'?{bed:c.bed,s:c.s,e:c.e}:null);}
   else{const k=$('f_kind').value;$('chairsBox').hidden=k!=='hair-month';fillChairs();total=longPrice(k,$('f_chairs').value,$('f_period').value);ok=!!$('f_sdate').value&&$('f_sdate').value>=today(); if(ok&&k==='hair-month'&&selMonth.length!==Math.min(+$('f_chairs').value,CHAIRS-takenLong($('f_sdate').value).size)){ok=false;} }
   total+=(+$('f_locker').value||0);
-  const wk=$('f_period').value==='week';if(mode==='month'&&wk)total+=WK_DEP;$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):unit==='day'?' /'+t('perDay'):'')+(mode==='month'&&wk?' · '+t('depWk'):'');
+  const wk=$('f_period').value==='week';let bd='';if(mode==='month'){const k=$('f_kind').value,base=total,x=extras(k,$('f_period').value,$('f_chairs').value,+$('f_lockersL').value);total+=x.fee+x.keyDep+x.spaceDep;bd=t('bdRent')+' '+money(base)+(x.fee?' + '+t('bdLkFee')+' '+money(x.fee):'')+(x.spaceDep?' + '+t('bdSpace')+' '+money(x.spaceDep):'')+(x.keyDep?' + '+t('bdKey')+' '+money(x.keyDep):'')+((x.spaceDep||x.keyDep)?' · '+t('bdRefund'):'');}$('breakdown').textContent=bd;$('totalAmt').textContent=money(total)+(mode==='month'?' /'+(wk?(lang==='en'?'week':lang==='ko'?'주':'สัปดาห์'):(lang==='en'?'month':lang==='ko'?'월':'เดือน')):unit==='day'?' /'+t('perDay'):'')
   $('hourH').textContent=t(unit==='day'?'hDay':'hHour');$('monthH').textContent=t(unit==='week'?'hWeek':'hMonth');
   $('submitBtn').disabled=!ok||!$('f_agree').checked;
   return ok;
 }
-['f_space','f_hours','f_kind','f_chairs','f_period','f_sdate','f_agree','f_locker'].forEach(id=>$(id).addEventListener('change',validate));
+['f_space','f_hours','f_kind','f_chairs','f_period','f_sdate','f_agree','f_locker','f_lockersL'].forEach(id=>$(id).addEventListener('change',validate));
 $('f_start').addEventListener('change',()=>{fillHours();validate()});
 $('f_date').addEventListener('change',async()=>{await loadBusy($('f_date').value);validate()});
 $('f_date').min=today();$('f_sdate').min=today();
@@ -500,7 +502,7 @@ $('f').addEventListener('submit',async ev=>{
     const k=$('f_kind').value,per=$('f_period').value;rec={...base,kind:per==='week'?k.replace('-month','-week'):k,period:per,chairs:k==='hair-month'?+$('f_chairs').value:null,seats:k==='hair-month'?selMonth.slice().sort((a,b)=>a-b).join(','):null,startDate:$('f_sdate').value,price:longPrice(k,$('f_chairs').value,per)};
   }
   $('submitBtn').disabled=true;
-  if(mode!=='hour'&&rec.period==='week'){rec.key_deposit=WK_DEP;rec.base_price=rec.price;rec.price=rec.price+WK_DEP;}
+  if(mode!=='hour'){const n=+$('f_lockersL').value,x=extras($('f_kind').value,rec.period,$('f_chairs').value,n);rec.lockers=n;rec.locker_fee=x.fee;rec.key_deposit=x.keyDep;rec.space_deposit=x.spaceDep;rec.base_price=rec.price;rec.price=rec.price+x.fee+x.keyDep+x.spaceDep;}
   const lk=+$('f_locker').value||0; if(lk){rec.locker={50:'day',100:'week',300:'month'}[lk];rec.locker_price=lk;rec.base_price=rec.price;rec.price=rec.price+lk;}
   const rid=Date.now()*1000+Math.floor(Math.random()*1000);
   const {error}=await sb.from('rentals').insert({id:rid,data:rec});
