@@ -283,6 +283,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
         <p class="note">회색 = 임대 · 금색 = 하나하얀 문신 예약(부킹 사이트) · 겹치지 않게 확정해 주세요</p>
         <div id="aShop"></div>
       </div>
+      <div class="card"><h2>💰 공간 대여 월매출 · รายได้เช่าพื้นที่รายเดือน</h2><p class="note">입금·입실·퇴실 상태만 집계 · 보증금은 매출에서 빼고 따로 표시 · 월 단위·주 단위는 시작일 기준 월</p><div id="aRev"></div></div>
       <div class="tabs" id="aFilter">
         <button data-s="pending" class="on">대기 รอยืนยัน</button><button data-s="confirmed">확정 ยืนยันแล้ว</button><button data-s="paid">입금 ชำระแล้ว</button><button data-s="checkin">입실 เข้าแล้ว</button><button data-s="checkout">퇴실 ออกแล้ว</button><button data-s="cancelled">취소 ยกเลิก</button><button data-s="all">전체</button>
       </div>
@@ -608,7 +609,16 @@ async function renderDay(){
 }
 $('a_date').addEventListener('change',renderDay);
 document.querySelectorAll('#aFilter button').forEach(b=>b.onclick=()=>{aFilter=b.dataset.s;document.querySelectorAll('#aFilter button').forEach(x=>x.classList.toggle('on',x===b));renderAdmin()});
+function renderRev(){
+  const PAID=['paid','checkin','checkout'],m={};
+  for(const r of rentals){const x=r.data;if(!PAID.includes(x.status))continue;const d=x.date||x.startDate;if(!d)continue;const k=d.slice(0,7);
+    const dep=(+x.space_deposit||0)+(+x.key_deposit||0);const rev=(+x.price||0)-dep;const g=(x.kind||'').startsWith('hair')?'hair':'tattoo';
+    m[k]=m[k]||{hair:0,tattoo:0,dep:0,n:0};m[k][g]+=rev;m[k].dep+=dep;m[k].n++;}
+  const ks=Object.keys(m).sort().reverse();
+  $('aRev').innerHTML=ks.length?'<table class="stack" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">월</th><th style="text-align:right">헤어</th><th style="text-align:right">문신방</th><th style="text-align:right">매출 합계</th><th style="text-align:right">보증금(보관)</th><th style="text-align:right">건수</th></tr></thead><tbody>'+ks.map(k=>{const v=m[k];return `<tr><td>${esc(k)}</td><td style="text-align:right">${money(v.hair)}</td><td style="text-align:right">${money(v.tattoo)}</td><td style="text-align:right"><b>${money(v.hair+v.tattoo)}</b></td><td style="text-align:right">${money(v.dep)}</td><td style="text-align:right">${v.n}</td></tr>`}).join('')+'</tbody></table>':'<p class="note">아직 입금된 예약이 없어요</p>';
+}
 function renderAdmin(){
+  renderRev();
   const list=rentals.filter(r=>aFilter==='all'||r.data.status===aFilter);
   $('aList').innerHTML=list.length?list.map(r=>{const x=r.data;
     const when=x.date?`${esc(x.date)} ${esc(x.start)}–${esc(x.end)} (${x.unit==='day'?'하루 종일':esc(x.hours)+'시간'}) · ${x.kind==='hair-hour'?'헤어 의자 '+esc(x.chair||String(x.bed||'').replace('h','')):'문신방'}`:`시작 ${esc(x.startDate)}${x.chairs?' · 의자 '+esc(x.chairs)+'개':''}${x.seats?' (자리 '+esc(x.seats)+')':''}`;
