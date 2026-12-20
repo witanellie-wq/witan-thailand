@@ -16,7 +16,7 @@ returns jsonb language sql security definer set search_path = public as $$
            'hours', data->'hours', 'unit', data->>'unit', 'startDate', data->>'startDate', 'period', data->>'period',
            'chairs', data->'chairs', 'seats', data->>'seats', 'chair', data->'chair',
            'price', data->'price', 'base_price', data->'base_price', 'ext_min', data->'ext_min', 'ext_fee', data->'ext_fee',
-           'lockers', data->'lockers', 'status', data->>'status', 'pay', data->>'pay',
+           'lockers', data->'lockers', 'locker_fee', data->'locker_fee', 'space_deposit', data->'space_deposit', 'key_deposit', data->'key_deposit', 'lockers_free', data->'lockers_free', 'status', data->>'status', 'pay', data->>'pay',
            'adds', coalesce(data->'adds','[]'::jsonb), 'cancel_req', data->>'cancel_req', 'name', data->>'name'
          ) order by id desc), '[]'::jsonb)
     from rentals
