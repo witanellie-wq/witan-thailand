@@ -88,7 +88,8 @@ textarea{min-height:70px}
 .from .chip{background:rgba(255,255,255,.95);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px}.from small{font-size:12px;color:var(--mute)}
 .from b{font-size:18px;color:var(--accent)}
 .from s{opacity:.55;font-size:12px;margin-right:3px}
-.btn.light{background:#fff;color:var(--ink)}.btn.accent{background:var(--accent);color:#fff}
+.btn.light{background:#fff;color:var(--ink)}.btn.mylink{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.mycard{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:#fff}.mycard h3{margin:0 0 6px;font-size:17px}.mycard .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.mycard select{flex:1;min-width:160px}.mycard .st{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#f1ede6;margin-left:6px}.mycard .due{background:#fff7e6;border-radius:10px;padding:10px;margin-top:10px}.mycard .due .q svg{width:180px;height:180px}.btn.accent{background:var(--accent);color:#fff}
 .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
 .hl div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;font-size:13px;line-height:1.35;text-align:center}
 .hl i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
@@ -144,7 +145,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
         <h1 data-t="heroTitle"></h1>
         <p class="sub" data-t="sub"></p>
         <div class="from"><div class="chip">🖋 <span data-t="pRoom"></span> <s>฿300</s> <b>฿199</b><small>/<span data-t="hr"></span></small></div><div class="chip">💇 <span data-t="pHair"></span> <s>฿100</s> <b>฿65</b><small>/<span data-t="hr"></span></small></div></div>
-        <a class="btn light" href="#calCard" data-t="ctaBook"></a>
+        <a class="btn light" href="#calCard" data-t="ctaBook"></a> <a class="btn ghost mylink" href="#myBox" data-t="myLink"></a>
       </div>
     </section>
 
@@ -245,6 +246,7 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
       <div class="btnrow">
         <button class="btn accent" id="paidBtn" type="button" data-t="payDone"></button>
         <a class="btn ghost" id="qrSave" download="hanahayan-promptpay.png" data-t="paySave"></a>
+        <button class="btn ghost" id="refSave" type="button" data-t="refSave"></button>
         <button class="btn ghost" id="payLaterBtn" type="button" data-t="payLater"></button>
       </div>
       <p class="note" data-t="payNote"></p>
@@ -258,8 +260,21 @@ details.rules-box summary::after{content:" ＋";color:var(--gold)}details.rules-
       <div class="btnrow">
         <a class="btn line" href="https://line.me/R/ti/p/@newlclinic" target="_blank" rel="noopener" data-t="lineBtn"></a>
         <a class="btn ghost" href="tel:0917203933" data-t="callBtn"></a>
+        <button class="btn ghost" id="refSave2" type="button" data-t="refSave"></button>
         <button class="btn ghost" id="againBtn" data-t="again"></button>
       </div>
+    </div>
+
+    <h2 class="sec-h" data-t="myH"></h2>
+    <div class="card" id="myBox">
+      <p class="note" data-t="myP"></p>
+      <div class="grid">
+        <div><label for="m_ref" data-t="myRef"></label><input id="m_ref" placeholder="R123456" autocomplete="off" inputmode="text"></div>
+        <div><label for="m_phone" data-t="phone"></label><input id="m_phone" type="tel" autocomplete="tel"></div>
+      </div>
+      <button class="btn" id="m_go" type="button" data-t="myGo"></button>
+      <div class="warn" id="m_warn"></div>
+      <div id="m_list"></div>
     </div>
 
     <p class="note">HANAHAYAN Beauty · ตึกชินวัตร (ไหมไทย) ชั้น 1 ซ.สุขุมวิท 23 · BTS อโศก / MRT สุขุมวิท · ☎ 091-720-3933 · <a href="#staff" data-t="staffLink"></a></p>
@@ -317,6 +332,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 const TX={
 noMachine:{th:'⚠️ ร้านไม่มีเครื่องดัดและเครื่องทำผม กรุณานำมาเอง · 📦 ฝากเก็บเครื่องดัดและเครื่องส่วนตัวไว้ที่ร้านได้ (เฉพาะสัญญารายเดือน)',en:'⚠️ No perm or styling machines at the shop — bring your own · 📦 You can keep your perm and other personal machines here (monthly contracts only)',ko:'⚠️ 매장에 펌 기계 등 머신은 없어요 — 직접 지참 · 📦 펌 등 개인 머신 보관 가능 (월 단위 계약 시에만)'},
+myLink:{th:'ดูการจองของฉัน',en:'My booking',ko:'내 예약 확인'},myH:{th:'การจองของฉัน',en:'My booking',ko:'내 예약'},myP:{th:'ใส่หมายเลขการจอง (R + 6 หลัก) และเบอร์โทรที่ใช้จอง เพื่อดูการจอง ต่อเวลา เพิ่มล็อกเกอร์ หรือยกเลิก',en:'Enter your booking no. (R + 6 digits) and the phone you booked with to view, extend, add lockers or cancel',ko:'예약번호(R+6자리)와 예약한 전화번호를 넣으면 예약 확인·연장·사물함 추가·취소를 할 수 있어요'},myRef:{th:'หมายเลขการจอง',en:'Booking no.',ko:'예약번호'},myGo:{th:'ดูการจอง',en:'Find booking',ko:'예약 조회'},myNone:{th:'ไม่พบการจอง ตรวจสอบหมายเลขและเบอร์โทรอีกครั้ง',en:'No booking found — check the number and phone',ko:'예약을 찾지 못했어요. 번호와 전화번호를 확인해 주세요'},myErr:{th:'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง หรือทัก LINE @newlclinic',en:'Something went wrong — try again or message LINE @newlclinic',ko:'오류가 났어요. 다시 시도하거나 LINE @newlclinic으로 연락해 주세요'},
+myExt:{th:'ต่อเวลาหลัง 19:30 (สูงสุด 21:00)',en:'Extend after 19:30 (until 21:00)',ko:'19:30 이후 연장 (최대 21:00)'},myExtBtn:{th:'ต่อเวลา',en:'Extend',ko:'연장하기'},myLk:{th:'เพิ่มล็อกเกอร์',en:'Add lockers',ko:'사물함 추가'},myLkBtn:{th:'เพิ่ม',en:'Add',ko:'추가하기'},
+myCancel:{th:'ยกเลิกการจอง',en:'Cancel booking',ko:'예약 취소'},myCancelSure:{th:'กดอีกครั้งเพื่อยืนยันการยกเลิก',en:'Tap again to confirm cancellation',ko:'한 번 더 누르면 취소돼요'},myCancelDone:{th:'ยกเลิกแล้ว',en:'Cancelled',ko:'취소됐어요'},myCancelReq:{th:'ส่งคำขอยกเลิกแล้ว ร้านจะติดต่อเรื่องคืนเงินทาง LINE',en:'Cancellation requested — we will contact you on LINE about the refund',ko:'취소 요청을 보냈어요. 환불은 매장에서 LINE으로 연락드려요'},errLate:{th:'ยกเลิกออนไลน์ได้ก่อนเวลาจอง 3 ชม. เท่านั้น กรุณาโทร 091-720-3933',en:'Online cancellation closes 3 hours before — please call 091-720-3933',ko:'온라인 취소는 예약 3시간 전까지만 돼요. 091-720-3933으로 전화 주세요'},
+myDue:{th:'ยอดที่ต้องชำระเพิ่ม',en:'Additional amount due',ko:'추가 결제 금액'},myPaid:{th:'ชำระแล้ว',en:'I have paid',ko:'결제했어요'},myPaidDone:{th:'แจ้งชำระแล้ว ร้านจะตรวจสลิปและยืนยัน',en:'Thanks — we will check the slip and confirm',ko:'결제 알림을 보냈어요. 매장에서 확인 후 확정해요'},
+refSave:{th:'บันทึกหมายเลขการจอง',en:'Save booking no.',ko:'예약번호 저장'},kRoom:{th:'ห้องสักส่วนตัว',en:'Private tattoo room',ko:'문신 독방'},kHair:{th:'เก้าอี้ทำผม',en:'Hair chair',ko:'헤어 의자'},kSeat:{th:'ที่นั่ง',en:'Seat',ko:'자리'},kTotal:{th:'ยอดรวม',en:'Total',ko:'합계'},kLockers:{th:'ล็อกเกอร์',en:'Lockers',ko:'사물함'},
+stPending:{th:'รอร้านยืนยัน',en:'Awaiting confirmation',ko:'확정 대기'},stConfirmed:{th:'ยืนยันแล้ว',en:'Confirmed',ko:'확정'},stPaid:{th:'ชำระแล้ว',en:'Paid',ko:'결제 완료'},stCheckin:{th:'กำลังใช้งาน',en:'In use',ko:'사용 중'},stCheckout:{th:'เสร็จแล้ว',en:'Finished',ko:'종료'},stCancelled:{th:'ยกเลิก',en:'Cancelled',ko:'취소'},stClaim:{th:'แจ้งชำระแล้ว',en:'Payment sent',ko:'결제 알림'},
 extL:{th:'ต่อเวลาหลังร้านปิด (เฉพาะคิวที่จบ 19:30)',en:'Extend after closing (only for bookings ending 19:30)',ko:'영업 종료 후 연장 (19:30에 끝나는 예약만)'},ext0:{th:'ไม่ต่อเวลา',en:'No extension',ko:'연장 안 함'},extNote:{th:'ต่อได้ทีละ 30 นาที สูงสุดถึง 21:00 · {p} / 30 นาที (มีพนักงานอยู่ต่อ) · หลัง 19:30 จองใหม่ไม่ได้ ต่อเวลาได้อย่างเดียว · ถ้าทำเกินเวลาที่จองก่อน 19:30 คิดเพิ่มทีละ 30 นาที',en:'Extend in 30-min steps up to 21:00 · {p} per 30 min (staff stays late) · no new bookings after 19:30, extensions only · going over your booked time before 19:30 is charged per 30 min',ko:'30분 단위, 최대 21:00 · 30분당 {p} (직원 잔업) · 19:30 이후는 새 예약 불가, 연장만 가능 · 19:30 전 예약 시간 초과도 30분 단위로 추가'},bdExt:{th:'ต่อเวลา',en:'extension',ko:'연장'},minU:{th:' นาที',en:' min',ko:'분'},firstPay:{th:'ยอดชำระครั้งแรก (รวมมัดจำแล้ว)',en:'first payment (deposits included)',ko:'첫 결제 금액 (보증금 포함)'},lkCount:{th:'จำนวนล็อกเกอร์',en:'Lockers',ko:'사물함 개수'},bdRent:{th:'ค่าเช่า',en:'Rent',ko:'렌탈'},bdLkFee:{th:'ล็อกเกอร์เพิ่ม',en:'extra lockers',ko:'사물함 추가'},bdSpace:{th:'มัดจำพื้นที่',en:'space deposit',ko:'공간 보증금'},bdKey:{th:'มัดจำกุญแจ',en:'key deposit',ko:'열쇠 보증금'},bdRefund:{th:'มัดจำคืนเมื่อออกและคืนกุญแจ',en:'deposits refunded at move-out',ko:'보증금은 퇴실·열쇠 반납 시 환불'},depWk:{th:'รวมมัดจำกุญแจล็อกเกอร์ ฿300 (คืนเมื่อคืนกุญแจ)',en:'incl. ฿300 locker key deposit (refunded on key return)',ko:'사물함 열쇠 보증금 ฿300 포함 (반납 시 환불)'},lockerL:{th:'🔐 ฝากของในล็อกเกอร์หลังเวลาจอง',en:'🔐 Locker storage after your booking',ko:'🔐 예약 후 사물함 보관 추가'},lk0:{th:'ไม่ต้องการ',en:'No thanks',ko:'필요 없음'},lk1:{th:'1 วัน +฿50',en:'1 day +฿50',ko:'1일 +฿50'},lk2:{th:'1 สัปดาห์ +฿100',en:'1 week +฿100',ko:'1주 +฿100'},lk3:{th:'1 เดือน +฿300',en:'1 month +฿300',ko:'1개월 +฿300'},lockerNote:{th:'รายชั่วโมง/วัน ใช้ล็อกเกอร์ฟรี กุญแจฝากเคาน์เตอร์ · รายสัปดาห์ ฟรี มัดจำกุญแจ ฿300 · เช่ารายเดือน ใช้ล็อกเกอร์ฟรี 1 ตู้ · ตู้ที่ 2 ขึ้นไป ตู้ละ ฿300/เดือน · มัดจำกุญแจตู้ละ ฿1,000 (คืนเมื่อเคลียร์ของและคืนกุญแจ)',en:'Hourly/daily: free locker, key kept at the counter · Weekly: free, ฿300 key deposit · Monthly rental: 1 locker free · from the 2nd locker ฿300/month each · ฿1,000 refundable key deposit per locker (returned when emptied and key returned)',ko:'시간·일 단위는 사물함 무료(열쇠 카운터 보관) · 주 단위는 무료, 열쇠 보증금 ฿300 · 월 단위 렌탈은 사물함 1개 무료 · 2개째부터 1개당 월 ฿300 · 열쇠 보증금 1개당 ฿1,000 (짐 비우고 열쇠 반납 시 환불)'},
 seatWin:{th:'ริมหน้าต่าง',en:'window',ko:'창가'},seatWindowBar:{th:'หน้าต่าง (ด้านถนน)',en:'Windows (street side)',ko:'창문 (도로 쪽)'},seatRowA:{th:'แถว A · ฝั่งเคาน์เตอร์',en:'Row A · counter side',ko:'A열 · 카운터 바 쪽'},seatRowB:{th:'แถว B',en:'Row B',ko:'B열'},
 seatL:{th:'เลือกตำแหน่งเก้าอี้ (1–8)',en:'Choose your chair (1–8)',ko:'의자 자리 선택 (1–8)'},seatLM:{th:'เลือกตำแหน่งเก้าอี้ให้ครบตามจำนวน',en:'Pick your chairs (same number as above)',ko:'의자 수만큼 자리를 골라주세요'},seatNote:{th:'สีเทา = ไม่ว่าง · สีแดง = ที่คุณเลือก',en:'Grey = taken · Red = your pick',ko:'회색 = 사용 중 · 빨강 = 선택한 자리'},seatTaken:{th:'ไม่ว่าง',en:'taken',ko:'사용 중'},seatFree:{th:'ว่าง',en:'free',ko:'가능'},errSeat:{th:'กรุณาเลือกเก้าอี้',en:'Please pick a chair',ko:'의자를 골라주세요'},errSeatN:{th:'กรุณาเลือกเก้าอี้ให้ครบตามจำนวน',en:'Please pick the same number of chairs',ko:'의자 수만큼 자리를 골라주세요'},
@@ -514,7 +535,7 @@ $('f').addEventListener('submit',async ev=>{
   const rid=Date.now()*1000+Math.floor(Math.random()*1000);
   const {error}=await sb.from('rentals').insert({id:rid,data:rec});
   if(error){$('formWarn').textContent=t('errSend');validate();return}
-  lastRent={id:rid,phone,price:rec.price};
+  lastRent={id:rid,phone,price:rec.price,rec:{...rec,id:rid}};
   showPay(rec.price,rid);
 });
 // ---- PromptPay (매장 QR과 같은 PromptPay 번호, 금액 포함 QR 생성) ----
@@ -534,6 +555,65 @@ function showPay(amount,id){
 function showWait(paid){$('payBox').hidden=true;$('doneBox').hidden=false;$('waitP').textContent=t(paid?'waitPaid':'waitLater');$('waitRef').textContent=lastRent?refNo(lastRent.id):'';$('doneBox').scrollIntoView({behavior:'smooth',block:'start'});}
 $('paidBtn').onclick=async()=>{$('paidBtn').disabled=true;try{if(lastRent)await sb.rpc('rental_pay_claim',{p_id:lastRent.id,p_phone:lastRent.phone});}catch(e){}showWait(true);};
 $('payLaterBtn').onclick=()=>showWait(false);
+// ---- 예약번호 카드 저장 (PNG) ----
+function kindLabel(r){const k=r.kind||'';const base=k.startsWith('tattoo')?t('kRoom'):t('kHair');
+  return base+(r.period==='week'||k.endsWith('-week')?' · '+t('uWeek'):r.period==='month'||k.endsWith('-month')?' · '+t('uMonth'):r.unit==='day'?' · '+t('uDay'):' · '+t('uHour'));}
+function whenLabel(r){return r.date?(r.date+' '+(r.start||'')+'–'+(r.end||'')):((r.startDate||'')+' ~ '+(r.period==='week'?t('uWeek'):t('uMonth')));}
+function seatLabel(r){const s=r.seats||r.chair;return s?t('kSeat')+' '+s:'';}
+function saveRefCard(r){
+  const c=document.createElement('canvas'),W=900,H=1100;c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#faf7f2';g.fillRect(0,0,W,H);g.fillStyle='#1f1b16';g.fillRect(0,0,W,170);
+  g.fillStyle='#fff';g.font='700 44px sans-serif';g.fillText('HANAHAYAN',60,92);g.font='28px sans-serif';g.fillText('Space Rental · Sukhumvit 23',60,140);
+  g.fillStyle='#8a7f72';g.font='30px sans-serif';g.fillText(t('bookingRef'),60,260);
+  g.fillStyle='#1f1b16';g.font='700 110px sans-serif';g.fillText(refNo(r.id),60,380);
+  const rows=[kindLabel(r),whenLabel(r),seatLabel(r),t('kTotal')+' '+money(r.price),'☎ '+(r.phone||'')].filter(Boolean);
+  g.font='36px sans-serif';rows.forEach((x,i)=>g.fillText(x,60,490+i*70));
+  g.fillStyle='#8a7f72';g.font='26px sans-serif';
+  let yy=860;[t('myP'),'witan-thailand.vercel.app/rental.html#myBox','LINE @newlclinic · 091-720-3933'].forEach(x=>{yy=wrapText(g,x,60,yy,W-120,36)+50});
+  const a=document.createElement('a');a.download='HANAHAYAN-'+refNo(r.id)+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+function wrapText(g,txt,x,y,maxW,lh){let line='';for(const ch of String(txt)){const test=line+ch;if(g.measureText(test).width>maxW&&line){g.fillText(line,x,y);y+=lh;line=ch;}else line=test;}g.fillText(line,x,y);return y;}
+$('refSave').onclick=()=>{if(lastRent)saveRefCard({...lastRent.rec,phone:lastRent.phone});};
+$('refSave2').onclick=()=>{if(lastRent)saveRefCard({...lastRent.rec,phone:lastRent.phone});};
+
+// ---- 내 예약 (예약번호 + 전화번호) ----
+const EXT_PER={'hair-hour':150,'tattoo-room':200};
+const stLabel=r=>r.status==='cancelled'?t('stCancelled'):r.cancel_req==='yes'?t('myCancelReq'):r.status==='checkout'?t('stCheckout'):r.status==='checkin'?t('stCheckin'):r.status==='paid'?t('stPaid'):r.status==='confirmed'?t('stConfirmed'):r.pay==='claimed'?t('stClaim'):t('stPending');
+let myRows=[], myMsg={};
+async function myLookup(){
+  $('m_warn').textContent='';const ref=$('m_ref').value.trim(),ph=$('m_phone').value.trim();
+  if(ref.replace(/\D/g,'').length<6||ph.replace(/\D/g,'').length<8){$('m_warn').textContent=t('myNone');return}
+  const {data,error}=await sb.rpc('rental_lookup',{p_ref:ref,p_phone:ph});
+  if(error){$('m_warn').textContent=t('myErr');return}
+  myRows=Array.isArray(data)?data:[];if(!myRows.length){$('m_warn').textContent=t('myNone');}drawMy();}
+function qrSvg(amount){try{const q=qrcode(0,'M');q.addData(ppPayload(amount));q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true});}catch(e){return 'PromptPay '+PP_ID}}
+function drawMy(){
+  $('m_list').innerHTML=myRows.map((r,i)=>{
+    const live=!['cancelled','checkout'].includes(r.status)&&r.cancel_req!=='yes';
+    const em=toMin(r.end), canExt=live&&EXT_PER[r.kind]&&em!=null&&em>=CLOSE&&em<LATE&&(r.date||'')>=today();
+    const canLk=live&&(r.period==='week'||r.period==='month');
+    const due=(r.adds||[]).filter(a=>a.pay==='due').reduce((s,a)=>s+(+a.fee||0)+(+a.deposit||0),0);
+    let h=`<div class="mycard" data-i="${i}"><h3>${esc(kindLabel(r))}<span class="st">${esc(stLabel(r))}</span></h3>
+      <div>${esc(r.ref)} · ${esc(whenLabel(r))}${seatLabel(r)?' · '+esc(seatLabel(r)):''}</div>
+      <div>${t('kTotal')} <b>${money(r.price)}</b>${r.lockers?' · '+t('kLockers')+' '+r.lockers:''}${r.ext_min?' · +'+r.ext_min+t('minU'):''}</div>`;
+    if(canExt){const per=EXT_PER[r.kind];let o='';for(let m=30;em+m<=LATE;m+=30)o+=`<option value="${m}">${fmtMin(em)} → ${fmtMin(em+m)} (+${money(m/30*per)})</option>`;
+      h+=`<div class="row"><label style="width:100%">${t('myExt')}</label><select class="m_ext">${o}</select><button class="btn sm" data-act="extend">${t('myExtBtn')}</button></div>`;}
+    if(canLk){h+=`<div class="row"><label style="width:100%">${t('myLk')}</label><select class="m_lk">${[1,2,3,4].map(n=>`<option value="${n}">+${n}</option>`).join('')}</select><button class="btn sm" data-act="locker">${t('myLkBtn')}</button></div>`;}
+    if(due>0)h+=`<div class="due"><b>${t('myDue')} ${money(due)}</b><div class="q">${qrSvg(due)}</div><button class="btn sm accent" data-act="addpaid">${t('myPaid')}</button></div>`;
+    h+=`<div class="row"><button class="btn sm ghost" data-act="save">${t('refSave')}</button>${live?`<button class="btn sm ghost" data-act="cancel">${myMsg[i]==='sure'?t('myCancelSure'):t('myCancel')}</button>`:''}</div>`;
+    if(myMsg[i]&&myMsg[i]!=='sure')h+=`<p class="note">${esc(myMsg[i])}</p>`;
+    return h+'</div>';}).join('');
+  $('m_list').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>myAct(+b.closest('.mycard').dataset.i,b.dataset.act,b.closest('.mycard')));}
+async function myAct(i,act,el){
+  const r=myRows[i],ph=$('m_phone').value.trim();
+  if(act==='save'){saveRefCard({...r,id:r.id,phone:ph});return}
+  if(act==='cancel'&&myMsg[i]!=='sure'){myMsg[i]='sure';drawMy();return}
+  const val=act==='extend'?+el.querySelector('.m_ext').value:act==='locker'?+el.querySelector('.m_lk').value:0;
+  const {data,error}=await sb.rpc('rental_request',{p_id:r.id,p_phone:ph,p_action:act,p_value:val});
+  if(error||!data||!data.ok){myMsg[i]=data&&data.err==='late'?t('errLate'):t('myErr');drawMy();return}
+  myMsg[i]=act==='cancel'?(data.status==='cancelled'?t('myCancelDone'):t('myCancelReq')):act==='addpaid'?t('myPaidDone'):'';
+  const keep=myMsg;await myLookup();myMsg=keep;drawMy();}
+$('m_go').onclick=()=>{myMsg={};myLookup();};
+if(location.hash==='#myBox'){setTimeout(()=>$('myBox').scrollIntoView(),300);}
 $('againBtn').onclick=()=>{$('f').reset();$('f').hidden=false;$('doneBox').hidden=true;$('paidBtn').disabled=false;fillHours();setUnit(unit)};
 document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{setUnit('hour');$('f_space').value=a.dataset.pick;validate();}));
 
