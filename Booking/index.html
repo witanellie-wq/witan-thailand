@@ -12,6 +12,9 @@
     --line:#E2E5EA;--soft:#F1F3F6;--soft2:#F8F9FB;--muted:#7A8090;--bg:#F4F5F7;--ok:#2e7d52;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  .rentcard{border-left:3px solid #7b5ea7;background:#f7f3fc}
+  .rent-sub{color:#5b3f8a}
+  .cell .rentmark{position:absolute;left:3px;bottom:2px;font-size:10px;line-height:1}
   body{font-family:'Noto Sans KR','Prompt',sans-serif;color:var(--ink);background:var(--bg);
     padding:12px;line-height:1.4;font-size:14px;-webkit-text-size-adjust:100%}
   .wrap{max-width:680px;margin:0 auto}
@@ -1595,6 +1598,40 @@ async function fetchAllRows(table,select,orderBy){
   }
   return {data:out,error:null};
 }
+/* ── 공간대여(문신방·헤어 의자) 예약 — 하나하얀 손님 예약과 분리해서 표시 (매출·베드 계산에는 넣지 않음) ── */
+let rentalsData=[];
+async function loadRentalsSide(){
+  try{
+    if(!sb)return;
+    const {data:rows,error}=await sb.from('rentals').select('id,data').order('id',{ascending:false}).limit(1000);
+    if(error)return;
+    rentalsData=(rows||[]).map(r=>({id:r.id,...(r.data||{})}));
+    try{render()}catch(e){}
+  }catch(e){}
+}
+function rentalAddDays(ds,n){const [y,m,d]=ds.split('-').map(Number);const t=new Date(y,m-1,d+n);return ymd(t.getFullYear(),t.getMonth(),t.getDate())}
+function rentalsOn(ds){
+  return rentalsData.filter(x=>{
+    if(['cancelled'].includes(x.status))return false;
+    if(x.date)return x.date===ds;
+    if(x.startDate){const len=x.period==='week'?7:30;return ds>=x.startDate&&ds<rentalAddDays(x.startDate,len);}
+    return false;
+  }).sort((a,b)=>String(a.start||'').localeCompare(String(b.start||'')));
+}
+const RENT_KIND={'tattoo-room':'🖋 문신방 ห้องสัก','tattoo-bed':'🖋 문신 베드','hair-hour':'💇 헤어 의자 เก้าอี้ทำผม','hair-month':'💇 헤어 월 단위','hair-week':'💇 헤어 주 단위','tattoo-room-month':'🖋 문신방 월 단위','tattoo-room-week':'🖋 문신방 주 단위','tattoo-bed-month':'🖋 문신 베드 월','tattoo-bed-week':'🖋 문신 베드 주'};
+const RENT_ST={pending:'⏳ 대기',confirmed:'✅ 확정',paid:'💰 결제완료',checkin:'🟢 입실',checkout:'🔴 퇴실'};
+function rentalCardsHtml(ds){
+  const list=rentalsOn(ds); if(!list.length)return '';
+  const cards=list.map(x=>{
+    const when=x.date?`${esc(x.start||'')}–${esc(x.end||'')}${x.unit==='day'?' (하루)':(x.hours?` (${esc(String(x.hours))}시간)`:'')}`:`${esc(x.startDate)}부터 ${x.period==='week'?'1주':'1개월'}${x.seats?' · 자리 '+esc(x.seats):''}`;
+    const seat=x.kind==='hair-hour'&&x.chair?` · 의자 ${esc(String(x.chair))}`:'';
+    const paid=x.pay==='claimed'?' · 💸 결제했다고 함':'';
+    return `<div class="bcard rentcard"><div class="bnm">${esc(RENT_KIND[x.kind]||x.kind||'공간대여')} · ${esc(x.name||'')}</div>
+      <div class="bmeta">${when}${seat} · ${RENT_ST[x.status]||esc(x.status||'')}${paid}${x.price?' · ฿'+Number(x.price).toLocaleString():''}</div>
+      <div class="bmeta">${[x.phone?'📞 '+esc(x.phone):'',x.line?'LINE '+esc(x.line):'',x.social?'🔗 '+esc(x.social):'','R'+esc(String(x.id).slice(-6))].filter(Boolean).join(' · ')}</div></div>`;
+  }).join('');
+  return `<div class="tl-sub rent-sub">🏷 공간대여 (문신방·헤어) · เช่าพื้นที่ — 매출 별도</div><div class="slot-cards">${cards}</div>`;
+}
 async function fetchAll(){
   const [b,c,s,g]=await Promise.all([
     fetchAllRows('bookings','id,data','id'),
@@ -1603,6 +1640,7 @@ async function fetchAll(){
     fetchAllRows('settings','key,value','key')
   ]);
   for(const r of [b,c,s,g])if(r.error)throw r.error;
+  loadRentalsSide(); // 공간대여(문신방·헤어) — 별도 섹션, 실패해도 예약 화면에 영향 없음
   data=(b.data||[]).map(r=>r.data);
   _snapB=new Map((b.data||[]).map(r=>[String(r.id),JSON.stringify(r.data)]));
   customers=(c.data||[]).map(r=>r.data);
@@ -3618,6 +3656,7 @@ function render(){
       ${dayE.length?`<div class="cnt">${dayE.length}</div>`:''}
       ${rev?`<div class="rev"${dayRevParts(ds).hasMan?' title="실입금 직접입력"':''}>${dayRevParts(ds).hasMan?'💵':''}${fmt(rev)}</div>`:''}
       ${!isFull&&dayE.some(e=>e.status==='예약')?'<div class="dot"></div>':''}
+      ${(()=>{const rl=rentalsOn(ds);if(!rl.length)return '';const t=rl.some(x=>String(x.kind).startsWith('tattoo')),h=rl.some(x=>String(x.kind).startsWith('hair'));return `<div class="rentmark" title="공간대여 ${rl.length}건">${t?'🖋':''}${h?'💇':''}</div>`})()}
     </div>`;
   }
   $('calGrid').innerHTML=html;
@@ -3943,7 +3982,8 @@ function renderDay(){
     }else _banner.style.display='none';
   }
   const list=$('bkList');
-  if(!dayE.length){list.innerHTML='<div class="empty">No bookings · ยังไม่มีการจอง</div>';return}
+  const _rentH=rentalCardsHtml(selDate);
+  if(!dayE.length){list.innerHTML='<div class="empty">No bookings · ยังไม่มีการจอง</div>'+_rentH;return}
 
   const {placed,notimed,anyConflict}=assignLanes(dayE,beds);
   // timeline range (clinic 10:30~20:00, 확장 가능)
@@ -3995,7 +4035,8 @@ function renderDay(){
       ${grid}${tapcols}${blocks}
     </div>
     ${notimeHtml?'<div class="tl-sub">'+T('notime')+'</div><div class="slot-cards">'+notimeHtml+'</div>':''}
-    ${noshowHtml?'<div class="tl-sub">'+inactiveLabel+'</div><div class="slot-cards">'+noshowHtml+'</div>':''}`;
+    ${noshowHtml?'<div class="tl-sub">'+inactiveLabel+'</div><div class="slot-cards">'+noshowHtml+'</div>':''}
+    ${_rentH}`;
 }
 function tapAdd(ev,START){
   // convert click Y to nearest 15min
